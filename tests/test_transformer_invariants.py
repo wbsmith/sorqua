@@ -174,8 +174,8 @@ class TestNoFrontier:
 
         accum.update(pre, post, delta=1.0, silent_mask=all_silent)
 
-        # Every position should have accumulated some evidence
-        assert (accum.c > 0).all(), \
+        # Every position should have accumulated some evidence (signed)
+        assert (accum.c != 0).all(), \
             "all silent weights should accumulate (no frontier gating)"
 
 

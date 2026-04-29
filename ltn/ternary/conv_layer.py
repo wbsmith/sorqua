@@ -200,8 +200,8 @@ class TernaryConvLayer(nn.Module):
         #
         # a_pre[i] = "how active is input channel i on average?"
         # a_post[o] = "how active is output channel o on average?"
-        a_pre = self._pre_act.abs().mean(dim=(0, 2, 3))    # [in_c]
-        a_post = self._post_act.abs().mean(dim=(0, 2, 3))  # [out_c]
+        a_pre = self._pre_act.mean(dim=(0, 2, 3))    # [in_c]
+        a_post = self._post_act.mean(dim=(0, 2, 3))  # [out_c]
 
         # ---- Step 3: Frontier condition ----
         # Both the input channel AND the output channel must be "active"

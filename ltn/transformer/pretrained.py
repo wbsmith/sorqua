@@ -145,8 +145,8 @@ class PretrainedLTNViT(nn.Module):
                     head_out = attn._head_outputs[h]  # [B, N, d_head]
 
                     # L2-normalized co-activation (same as training signal)
-                    a_pre = inp.abs().mean(dim=(0, 1))
-                    a_post = head_out.abs().mean(dim=(0, 1))
+                    a_pre = inp.mean(dim=(0, 1))
+                    a_post = head_out.mean(dim=(0, 1))
                     a_pre = a_pre / (a_pre.norm() + 1e-8)
                     a_post = a_post / (a_post.norm() + 1e-8)
                     co_act = a_post.unsqueeze(1) * a_pre.unsqueeze(0)

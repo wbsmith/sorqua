@@ -96,8 +96,8 @@ class TernaryLTNLayer(nn.Module):
         frontier = uncommitted & active_endpoints
 
         # Co-activation product
-        a_pre = self._pre_act.abs().mean(dim=0)
-        a_post = self._post_act.abs().mean(dim=0)
+        a_pre = self._pre_act.mean(dim=0)
+        a_post = self._post_act.mean(dim=0)
         product = a_post.unsqueeze(1) * a_pre.unsqueeze(0) * delta
 
         # Asymmetric rates

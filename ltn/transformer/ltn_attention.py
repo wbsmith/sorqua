@@ -58,8 +58,8 @@ class AttentionAccumulator(nn.Module):
         # Co-activation: L2-normalized to remove magnitude dependence.
         # Each element measures relative prominence of this (input, output)
         # dimension pair, not raw magnitude.
-        a_pre = pre_act.abs().mean(dim=(0, 1))    # [d_model]
-        a_post = post_act.abs().mean(dim=(0, 1))  # [d_head]
+        a_pre = pre_act.mean(dim=(0, 1))    # [d_model]
+        a_post = post_act.mean(dim=(0, 1))  # [d_head]
         a_pre = a_pre / (a_pre.norm() + 1e-8)
         a_post = a_post / (a_post.norm() + 1e-8)
         co_act = a_post.unsqueeze(1) * a_pre.unsqueeze(0)  # [d_head, d_model]
@@ -67,7 +67,7 @@ class AttentionAccumulator(nn.Module):
         evidence = (1 - self.lambda_decay) * co_act * delta
         self.c += silent_mask.float() * evidence
 
-        recruit_mask = self.c > self.threshold
+        recruit_mask = self.c.abs() > self.threshold
         self.c[recruit_mask] = 0.0
         return recruit_mask
 
