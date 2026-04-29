@@ -1,0 +1,42 @@
+{
+  "num_tasks": 1,
+  "accuracy_matrix": [
+    [
+      0.9525
+    ]
+  ],
+  "average_accuracy": 0.9525,
+  "backward_transfer": 0.0,
+  "flops_log": [
+    {
+      "dense_flops": 477600,
+      "sparse_flops": 63611,
+      "sparse_ratio": 0.1331888609715243
+    }
+  ],
+  "recruitment_log": [
+    [
+      {
+        "layer": 0,
+        "recruited": 47169,
+        "silent": 266431,
+        "total": 313600,
+        "recruited_frac": 0.15041135204081632
+      },
+      {
+        "layer": 1,
+        "recruited": 15641,
+        "silent": 144359,
+        "total": 160000,
+        "recruited_frac": 0.09775625
+      },
+      {
+        "layer": 2,
+        "recruited": 801,
+        "silent": 3199,
+        "total": 4000,
+        "recruited_frac": 0.20025
+      }
+    ]
+  ]
+}

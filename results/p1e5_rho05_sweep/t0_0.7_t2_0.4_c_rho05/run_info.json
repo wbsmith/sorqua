@@ -1,0 +1,50 @@
+{
+  "method": "ltn_ewc",
+  "run_name": "t0_0.7_t2_0.4_c_rho05",
+  "dataset": "permuted_mnist",
+  "config": {
+    "network": {
+      "activation": "relu",
+      "cifar100": [
+        3072,
+        2000,
+        2000,
+        100
+      ],
+      "mnist": [
+        784,
+        400,
+        400,
+        10
+      ]
+    },
+    "training": {
+      "lr": 0.001,
+      "batch_size": 64,
+      "epochs_per_task": 5,
+      "seed": 42
+    },
+    "ewc": {
+      "lambda": 1000
+    },
+    "ltn": {
+      "tau_act": 0.1,
+      "lambda_decay": 0.9,
+      "threshold": [
+        0.7,
+        0.8,
+        0.4
+      ],
+      "initial_sparsity": 0.05
+    },
+    "ltn_ewc": {
+      "delta_mode": "centroid_sup"
+    }
+  },
+  "elapsed_seconds": 148.44007802009583,
+  "avg_accuracy": 0.93902,
+  "backward_transfer": -0.041700000000000015,
+  "flops_ratio": 0.5222654941373535,
+  "num_tasks": 5,
+  "epochs_per_task": 3
+}

@@ -1,0 +1,43 @@
+{
+  "method": "ltn_ewc",
+  "run_name": "binary_ltn_ewc_lp",
+  "dataset": "split_cifar100_resnet",
+  "config": {
+    "network": {
+      "activation": "relu",
+      "cifar100_resnet": [
+        512,
+        256,
+        100
+      ]
+    },
+    "training": {
+      "lr": 0.001,
+      "batch_size": 64,
+      "epochs_per_task": 10,
+      "seed": 42
+    },
+    "ewc": {
+      "lambda": 1000
+    },
+    "ltn": {
+      "tau_act": 0.1,
+      "lambda_decay": 0.9,
+      "threshold": [
+        0.7,
+        0.5
+      ],
+      "initial_sparsity": 0.05
+    },
+    "ltn_ewc": {
+      "delta_mode": "loss_proxy",
+      "ternary": false
+    }
+  },
+  "elapsed_seconds": 27.259438037872314,
+  "avg_accuracy": 0.7031,
+  "backward_transfer": -0.14389473684210527,
+  "flops_ratio": 0.37484681372549017,
+  "num_tasks": 20,
+  "epochs_per_task": 10
+}

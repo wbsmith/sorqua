@@ -1,0 +1,186 @@
+{
+  "num_tasks": 5,
+  "accuracy_matrix": [
+    [
+      0.9667,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+    ],
+    [
+      0.8893,
+      0.9731,
+      0.0,
+      0.0,
+      0.0
+    ],
+    [
+      0.7071,
+      0.9225,
+      0.9741,
+      0.0,
+      0.0
+    ],
+    [
+      0.4905,
+      0.6204,
+      0.8853,
+      0.9738,
+      0.0
+    ],
+    [
+      0.2982,
+      0.4131,
+      0.6473,
+      0.897,
+      0.9754
+    ]
+  ],
+  "average_accuracy": 0.6462,
+  "backward_transfer": -0.40802499999999997,
+  "flops_log": [
+    {
+      "dense_flops": 477600,
+      "sparse_flops": 56989,
+      "sparse_ratio": 0.11932370184254606
+    },
+    {
+      "dense_flops": 477600,
+      "sparse_flops": 67525,
+      "sparse_ratio": 0.14138400335008375
+    },
+    {
+      "dense_flops": 477600,
+      "sparse_flops": 84999,
+      "sparse_ratio": 0.1779711055276382
+    },
+    {
+      "dense_flops": 477600,
+      "sparse_flops": 108018,
+      "sparse_ratio": 0.22616834170854272
+    },
+    {
+      "dense_flops": 477600,
+      "sparse_flops": 132277,
+      "sparse_ratio": 0.2769618927973199
+    }
+  ],
+  "recruitment_log": [
+    [
+      {
+        "layer": 0,
+        "recruited": 41064,
+        "silent": 272536,
+        "total": 313600,
+        "recruited_frac": 0.1309438775510204
+      },
+      {
+        "layer": 1,
+        "recruited": 15179,
+        "silent": 144821,
+        "total": 160000,
+        "recruited_frac": 0.09486875
+      },
+      {
+        "layer": 2,
+        "recruited": 746,
+        "silent": 3254,
+        "total": 4000,
+        "recruited_frac": 0.1865
+      }
+    ],
+    [
+      {
+        "layer": 0,
+        "recruited": 49312,
+        "silent": 264288,
+        "total": 313600,
+        "recruited_frac": 0.15724489795918367
+      },
+      {
+        "layer": 1,
+        "recruited": 17298,
+        "silent": 142702,
+        "total": 160000,
+        "recruited_frac": 0.1081125
+      },
+      {
+        "layer": 2,
+        "recruited": 915,
+        "silent": 3085,
+        "total": 4000,
+        "recruited_frac": 0.22875
+      }
+    ],
+    [
+      {
+        "layer": 0,
+        "recruited": 64295,
+        "silent": 249305,
+        "total": 313600,
+        "recruited_frac": 0.20502232142857144
+      },
+      {
+        "layer": 1,
+        "recruited": 19615,
+        "silent": 140385,
+        "total": 160000,
+        "recruited_frac": 0.12259375
+      },
+      {
+        "layer": 2,
+        "recruited": 1089,
+        "silent": 2911,
+        "total": 4000,
+        "recruited_frac": 0.27225
+      }
+    ],
+    [
+      {
+        "layer": 0,
+        "recruited": 85001,
+        "silent": 228599,
+        "total": 313600,
+        "recruited_frac": 0.2710491071428571
+      },
+      {
+        "layer": 1,
+        "recruited": 21735,
+        "silent": 138265,
+        "total": 160000,
+        "recruited_frac": 0.13584375
+      },
+      {
+        "layer": 2,
+        "recruited": 1282,
+        "silent": 2718,
+        "total": 4000,
+        "recruited_frac": 0.3205
+      }
+    ],
+    [
+      {
+        "layer": 0,
+        "recruited": 106786,
+        "silent": 206814,
+        "total": 313600,
+        "recruited_frac": 0.3405165816326531
+      },
+      {
+        "layer": 1,
+        "recruited": 24040,
+        "silent": 135960,
+        "total": 160000,
+        "recruited_frac": 0.15025
+      },
+      {
+        "layer": 2,
+        "recruited": 1451,
+        "silent": 2549,
+        "total": 4000,
+        "recruited_frac": 0.36275
+      }
+    ]
+  ]
+}

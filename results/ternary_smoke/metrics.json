@@ -1,0 +1,28 @@
+{
+  "num_tasks": 2,
+  "accuracy_matrix": [
+    [
+      0.9583,
+      0.0
+    ],
+    [
+      0.9558,
+      0.9673
+    ]
+  ],
+  "average_accuracy": 0.96155,
+  "backward_transfer": -0.0025000000000000577,
+  "flops_log": [
+    {
+      "dense_flops": 0,
+      "sparse_flops": 0,
+      "sparse_ratio": 0.0
+    },
+    {
+      "dense_flops": 0,
+      "sparse_flops": 0,
+      "sparse_ratio": 0.0
+    }
+  ],
+  "recruitment_log": []
+}

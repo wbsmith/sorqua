@@ -1,0 +1,9 @@
+__pycache__/
+*.pyc
+*.pyo
+.DS_Store
+data/cifar100/
+data/mnist/
+results/**/model.pt
+*.egg-info/
+.claude/

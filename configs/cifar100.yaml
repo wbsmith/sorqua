@@ -1,0 +1,24 @@
+# Split-CIFAR-100 configuration
+# 20 tasks × 5 classes, 2500 train images per task
+
+network:
+  activation: relu
+  cifar100: [3072, 2000, 2000, 100]
+
+training:
+  lr: 0.001
+  batch_size: 64
+  epochs_per_task: 20
+  seed: 42
+
+ewc:
+  lambda: 1000
+
+ltn:
+  tau_act: 0.1
+  lambda_decay: 0.9
+  threshold: [0.7, 0.8, 0.5]
+  initial_sparsity: 0.05
+
+ltn_ewc:
+  delta_mode: centroid_sup

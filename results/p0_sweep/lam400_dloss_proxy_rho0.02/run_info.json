@@ -1,0 +1,10 @@
+{
+  "method": "ltn_ewc",
+  "ewc_lambda": 400,
+  "delta_mode": "loss_proxy",
+  "initial_sparsity": 0.02,
+  "elapsed_seconds": 66.89184617996216,
+  "avg_accuracy": 0.8930199999999999,
+  "backward_transfer": -0.08787499999999998,
+  "flops_ratio": 0.15419179229480737
+}

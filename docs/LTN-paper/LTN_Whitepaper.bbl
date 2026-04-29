@@ -1,0 +1,197 @@
+\begin{thebibliography}{10}
+
+\bibitem{smith2005dopaminergic}
+W.~Bryan Smith, Shelley~R. Starck, Richard~W. Roberts, and Erin~M. Schuman.
+\newblock Dopaminergic stimulation of local protein synthesis enhances surface
+  expression of {GluR1} and synaptic transmission in hippocampal neurons.
+\newblock {\em Neuron}, 45(5):765--779, 2005.
+
+\bibitem{sutton2004miniature}
+Michael~A. Sutton, Nicole~R. Wall, Girish~N. Aakalu, and Erin~M. Schuman.
+\newblock Miniature neurotransmission stabilizes synaptic function via tonic
+  suppression of local dendritic protein synthesis.
+\newblock {\em Science}, 304(5671):1979--1983, 2004.
+
+\bibitem{mocanu2018scalable}
+Decebal~Constantin Mocanu, Elena Mocanu, Peter Stone, Phuong~H. Nguyen,
+  Madeleine Gibescu, and Antonio Liotta.
+\newblock Scalable training of artificial neural networks with adaptive sparse
+  connectivity inspired by network science.
+\newblock {\em Nature Communications}, 9(1):2383, 2018.
+
+\bibitem{evci2020rigging}
+Utku Evci, Trevor Gale, Jacob Menick, Pablo~Samuel Castro, and Erich Elsen.
+\newblock Rigging the lottery: Making all tickets winners.
+\newblock In {\em International Conference on Machine Learning}, pages
+  2943--2952. PMLR, 2020.
+
+\bibitem{french1999catastrophic}
+Robert~M. French.
+\newblock Catastrophic forgetting in connectionist networks.
+\newblock {\em Trends in Cognitive Sciences}, 3(4):128--135, 1999.
+
+\bibitem{rolnick2019experience}
+David Rolnick, Arun Ahuja, Jonathan Schwarz, Timothy Lillicrap, and Gregory
+  Wayne.
+\newblock Experience replay for continual learning.
+\newblock In {\em Advances in Neural Information Processing Systems},
+  volume~32, 2019.
+
+\bibitem{kirkpatrick2017overcoming}
+James Kirkpatrick, Razvan Pascanu, Neil Rabinowitz, Joel Veness, Guillaume
+  Desjardins, Andrei~A. Rusu, Kieran Milan, John Quan, Tiago Ramalho, Agnieszka
+  Grabska-Barwinska, et~al.
+\newblock Overcoming catastrophic forgetting in neural networks.
+\newblock {\em Proceedings of the National Academy of Sciences},
+  114(13):3521--3526, 2017.
+
+\bibitem{rusu2016progressive}
+Andrei~A. Rusu, Neil~C. Rabinowitz, Guillaume Desjardins, Hubert Soyer, James
+  Kirkpatrick, Koray Kavukcuoglu, Razvan Pascanu, and Raia Hadsell.
+\newblock Progressive neural networks.
+\newblock In {\em arXiv preprint arXiv:1606.04671}, 2016.
+
+\bibitem{vandeven2022three}
+Gido~M. van~de Ven, Tinne Tuytelaars, and Andreas~S. Tolias.
+\newblock Three types of incremental learning.
+\newblock {\em Nature Machine Intelligence}, 4(12):1185--1197, 2022.
+
+\bibitem{luo2023empirical}
+Yun Luo, Zhen Yang, Fandong Meng, Yafu Li, Jie Zhou, and Yue Zhang.
+\newblock An empirical study of catastrophic forgetting in large language
+  models during continual fine-tuning.
+\newblock {\em arXiv preprint arXiv:2308.08747}, 2023.
+
+\bibitem{yang2026mechanistic}
+Zhen Yang et~al.
+\newblock Mechanistic analysis of catastrophic forgetting in large language
+  models during continual fine-tuning.
+\newblock {\em arXiv preprint arXiv:2601.18699}, 2026.
+
+\bibitem{venturebeat2025retraining}
+{VentureBeat}.
+\newblock Researchers find that retraining only small parts of {AI} models can
+  cut costs and prevent forgetting.
+\newblock VentureBeat, \url{https://venturebeat.com}, 2025.
+
+\bibitem{seeburg1995nmda}
+Peter~H. Seeburg.
+\newblock {NMDA} receptors: from genes to channels.
+\newblock {\em Trends in Pharmacological Sciences}, 16(11):359--365, 1995.
+
+\bibitem{gerstner2018eligibility}
+Wulfram Gerstner, Marco Lehmann, Vasiliki Liakoni, Dane Corneil, and Johanni
+  Brea.
+\newblock Eligibility traces and plasticity on behavioral time scales:
+  Experimental support of neuromodulated spike-timing-dependent plasticity.
+\newblock {\em Frontiers in Neural Circuits}, 12:53, 2018.
+
+\bibitem{kushalk2025hicl}
+Lavanya Kushalk et~al.
+\newblock {HiCL}: Hippocampal-inspired continual learning.
+\newblock arXiv preprint arXiv:2508.16651, 2025.
+
+\bibitem{chHNN2025}
+Jiajun Wang et~al.
+\newblock Hybrid neural networks for continual learning inspired by
+  corticohippocampal circuits.
+\newblock {\em Nature Communications}, 16, 2025.
+
+\bibitem{iyer2022avoiding}
+Abhiram Iyer, Karan Basu, Akshay Bhatnagar, Subutai Ahmad, and Jeff Hawkins.
+\newblock Avoiding catastrophe: Active dendrites enable multi-task learning in
+  dynamic environments.
+\newblock {\em Frontiers in Computational Neuroscience}, 16:846219, 2022.
+
+\bibitem{rolls2013mechanisms}
+Edmund~T. Rolls.
+\newblock The mechanisms for pattern completion and pattern separation in the
+  hippocampus.
+\newblock {\em Frontiers in Systems Neuroscience}, 7:74, 2013.
+
+\bibitem{ramsauer2020hopfield}
+Hubert Ramsauer, Bernhard Sch{\"a}fl, Johannes Lehner, Philipp Seidl, Michael
+  Widrich, Thomas Adler, Lukas Gruber, Markus Holzleitner, Milena Pavlovic,
+  Geir~Kjetil Sandve, et~al.
+\newblock Hopfield networks is all you need.
+\newblock In {\em International Conference on Learning Representations}, 2021.
+
+\bibitem{hu2023sparse}
+Jerry Yao-Chieh Hu, Donglin Yang, Dennis Wu, Chenwei Xu, Bo-Yu Chen, and Han
+  Liu.
+\newblock On sparse modern {Hopfield} model.
+\newblock In {\em Advances in Neural Information Processing Systems},
+  volume~36, 2023.
+
+\bibitem{rudroff2024neuroplasticity}
+Thorsten Rudroff, Oona Rainio, and Riku Kl{\'e}n.
+\newblock Neuroplasticity meets artificial intelligence: A hippocampus-inspired
+  approach to the stability--plasticity dilemma.
+\newblock {\em Brain Sciences}, 14(11):1111, 2024.
+
+\bibitem{hinton2015distilling}
+Geoffrey Hinton, Oriol Vinyals, and Jeff Dean.
+\newblock Distilling the knowledge in a neural network.
+\newblock arXiv preprint arXiv:1503.02531, 2015.
+
+\bibitem{mcclelland1995complementary}
+James~L. McClelland, Bruce~L. McNaughton, and Randall~C. O'Reilly.
+\newblock Why there are complementary learning systems in the hippocampus and
+  neocortex: insights from the successes and failures of connectionist models
+  of learning and memory.
+\newblock {\em Psychological Review}, 102(3):419--457, 1995.
+
+\bibitem{kumaran2016}
+Dharshan Kumaran, Demis Hassabis, and James~L. McClelland.
+\newblock What learning systems do intelligent agents need? {Complementary}
+  learning systems theory updated.
+\newblock {\em Trends in Cognitive Sciences}, 20(7):512--534, 2016.
+
+\bibitem{wang2022dualprompt}
+Zifeng Wang, Zizhao Zhang, Sayna Ebrahimi, Ruoxi Sun, Han Zhang, Chen-Yu Lee,
+  Xiaoqi Ren, Guolong Su, Vincent Perot, Jennifer Dy, et~al.
+\newblock {DualPrompt}: Complementary prompting for rehearsal-free continual
+  learning.
+\newblock In {\em European Conference on Computer Vision}, pages 631--648.
+  Springer, 2022.
+
+\bibitem{pham2021dualnet}
+Quang Pham, Chenghao Liu, and Steven Hoi.
+\newblock {DualNet}: Continual learning, fast and slow.
+\newblock In {\em Advances in Neural Information Processing Systems},
+  volume~34, pages 16131--16144, 2021.
+
+\bibitem{cannistraci2024epitopo}
+Yu~Zhang, Jiaxuan Zhao, Wei Wu, Alessandro Muscoloni, and Carlo~Vittorio
+  Cannistraci.
+\newblock Epitopological learning and {Cannistraci-Hebb} network link
+  prediction brain-inspired theory for ultra-sparse advantage in deep learning.
+\newblock In {\em International Conference on Learning Representations}, 2024.
+
+\bibitem{dassdop2025}
+Rui Xu et~al.
+\newblock Dopamine-inspired spike synchrony for deep learning.
+\newblock Transactions on Machine Learning Research, 2025.
+
+\bibitem{tyulmankov2024sqhn}
+Danil Tyulmankov, Guangyu~Robert Yang, and Larry~F. Abbott.
+\newblock A sparse quantized {Hopfield} network for online-continual memory.
+\newblock {\em Nature Communications}, 15:3722, 2024.
+
+\bibitem{frankle2019lottery}
+Jonathan Frankle and Michael Carlin.
+\newblock The lottery ticket hypothesis: Finding sparse, trainable neural
+  networks.
+\newblock In {\em International Conference on Learning Representations}, 2019.
+
+\bibitem{elsken2019nas}
+Thomas Elsken, Jan~Hendrik Metzen, and Frank Hutter.
+\newblock Neural architecture search: A survey.
+\newblock {\em Journal of Machine Learning Research}, 20(55):1--21, 2019.
+
+\bibitem{lerner2020dopamine}
+Talia~N. Lerner, Ashley~L. Holloway, and Jillian~L. Seiler.
+\newblock Dopamine, updated: reward prediction error and beyond.
+\newblock {\em Current Opinion in Neurobiology}, 67:123--130, 2021.
+
+\end{thebibliography}

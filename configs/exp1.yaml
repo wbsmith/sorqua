@@ -1,0 +1,23 @@
+# Experiment 1: Binary LTN with loss-proxy δ
+
+network:
+  activation: relu
+
+  # Per-dataset layer sizes (MLP, flattened input)
+  cifar100: [3072, 2000, 2000, 100]
+  mnist: [784, 400, 400, 10]
+
+ltn:
+  tau_act: 0.1
+  lambda_decay: 0.9
+  threshold: 0.5
+  initial_sparsity: 0.02
+
+training:
+  lr: 0.001
+  batch_size: 64
+  epochs_per_task: 5
+  seed: 42
+
+# δ = loss / max_loss, clamped to [0, 1]
+# max_loss set automatically to log(num_classes)

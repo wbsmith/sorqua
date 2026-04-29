@@ -1,0 +1,68 @@
+{
+  "run_name": "adaptive_smoke",
+  "avg_accuracy": 0.18454545454545457,
+  "backward_transfer": -0.34878787878787876,
+  "elapsed_seconds": 592.743821144104,
+  "num_tasks": 3,
+  "epochs_per_task": 5,
+  "accuracy_matrix": [
+    [
+      0.3621212121212121,
+      0.0,
+      0.0
+    ],
+    [
+      0.03303030303030303,
+      0.4121212121212121,
+      0.0
+    ],
+    [
+      0.057272727272727274,
+      0.019393939393939394,
+      0.476969696969697
+    ]
+  ],
+  "task_diagnostics": [
+    {
+      "task_id": 0,
+      "avg_accuracy": 0.3621212121212121,
+      "committed_frac": 0.030539322659465754,
+      "provisional": 10827541,
+      "commits": 0,
+      "returns": 0,
+      "commit_rate": 0,
+      "return_rate": 0,
+      "fisher_nonzero_frac": 0.9302075947056594
+    },
+    {
+      "task_id": 1,
+      "avg_accuracy": 0.22257575757575757,
+      "committed_frac": 0.026453128657307763,
+      "provisional": 10839720,
+      "commits": 59851,
+      "returns": 34453,
+      "commit_rate": 0.6346602477095351,
+      "return_rate": 0.3653397522904649,
+      "fisher_nonzero_frac": 0.9802162755304483
+    },
+    {
+      "task_id": 2,
+      "avg_accuracy": 0.18454545454545457,
+      "committed_frac": 0.03343974612218334,
+      "provisional": 10750941,
+      "commits": 128561,
+      "returns": 11403,
+      "commit_rate": 0.918529050327227,
+      "return_rate": 0.081470949672773,
+      "fisher_nonzero_frac": 0.9844528567043597
+    }
+  ],
+  "config": {
+    "eta_s_plus": 0.01,
+    "epsilon": 0.99,
+    "lambda_decay": 0.99,
+    "initial_sparsity": 0.02,
+    "ewc_lambda": 1000,
+    "lr": 0.001
+  }
+}

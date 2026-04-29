@@ -1,0 +1,70 @@
+{
+  "num_tasks": 5,
+  "accuracy_matrix": [
+    [
+      0.392,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+    ],
+    [
+      0.0905,
+      0.417,
+      0.0,
+      0.0,
+      0.0
+    ],
+    [
+      0.021,
+      0.0675,
+      0.391,
+      0.0,
+      0.0
+    ],
+    [
+      0.0435,
+      0.073,
+      0.1345,
+      0.3805,
+      0.0
+    ],
+    [
+      0.047,
+      0.0635,
+      0.102,
+      0.0925,
+      0.3915
+    ]
+  ],
+  "average_accuracy": 0.1393,
+  "backward_transfer": -0.318875,
+  "flops_log": [
+    {
+      "dense_flops": 10344000,
+      "sparse_flops": 3809640,
+      "sparse_ratio": 0.3682946635730858
+    },
+    {
+      "dense_flops": 10344000,
+      "sparse_flops": 4473315,
+      "sparse_ratio": 0.4324550464037123
+    },
+    {
+      "dense_flops": 10344000,
+      "sparse_flops": 5216535,
+      "sparse_ratio": 0.5043053944315545
+    },
+    {
+      "dense_flops": 10344000,
+      "sparse_flops": 5332332,
+      "sparse_ratio": 0.5155
+    },
+    {
+      "dense_flops": 10344000,
+      "sparse_flops": 5533699,
+      "sparse_ratio": 0.534967034029389
+    }
+  ],
+  "recruitment_log": []
+}

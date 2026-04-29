@@ -1,0 +1,10 @@
+{
+  "method": "ltn_ewc",
+  "ewc_lambda": 1000,
+  "delta_mode": "centroid_sup",
+  "initial_sparsity": 0.05,
+  "elapsed_seconds": 74.33050107955933,
+  "avg_accuracy": 0.9384599999999998,
+  "backward_transfer": -0.04290000000000005,
+  "flops_ratio": 0.6733752093802345
+}

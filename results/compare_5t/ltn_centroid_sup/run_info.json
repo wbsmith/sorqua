@@ -1,0 +1,39 @@
+{
+  "method": "ltn_centroid_supervised",
+  "dataset": "permuted_mnist",
+  "config": {
+    "network": {
+      "activation": "relu",
+      "cifar100": [
+        3072,
+        2000,
+        2000,
+        100
+      ],
+      "mnist": [
+        784,
+        400,
+        400,
+        10
+      ]
+    },
+    "ltn": {
+      "tau_act": 0.1,
+      "lambda_decay": 0.9,
+      "threshold": 0.5,
+      "initial_sparsity": 0.02
+    },
+    "centroid": {
+      "momentum": 0.99
+    },
+    "training": {
+      "lr": 0.001,
+      "batch_size": 64,
+      "epochs_per_task": 5,
+      "seed": 42
+    }
+  },
+  "mode": "supervised",
+  "elapsed_seconds": 68.91567182540894,
+  "num_tasks": 5
+}

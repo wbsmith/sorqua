@@ -1,0 +1,36 @@
+# Experiment 2: Full LTN with memory module
+
+network:
+  activation: relu
+  cifar100: [3072, 2000, 2000, 100]
+  mnist: [784, 400, 400, 10]
+
+ltn:
+  tau_act: 0.1
+  lambda_decay: 0.9
+  threshold: 0.5
+  initial_sparsity: 0.02
+
+memory:
+  D: 4096
+  k_fraction: 0.03
+  random_fraction: 0.5
+  capacity: 500
+  beta: 8.0
+  delta_write: 0.3
+  recon_weight: 0.1
+
+consolidation:
+  period: 1000
+  strategy: distillation         # or direct_write
+  distillation:
+    lr: 0.00001
+    temperature: 2.0
+  direct_write:
+    alpha: 0.01
+
+training:
+  lr: 0.001
+  batch_size: 64
+  epochs_per_task: 5
+  seed: 42
