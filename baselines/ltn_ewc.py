@@ -147,6 +147,29 @@ class LTNEWCTrainer:
             self.model.end_task_tracking()
         self._update_fisher(train_loader, device)
 
+    def _get_committed_masks(self) -> dict[str, torch.Tensor]:
+        """Build per-parameter committed masks from model's sealed state."""
+        masks = {}
+        for layer in self.model.ltn_layers:
+            if hasattr(layer, "linear"):
+                name = None
+                for n, p in self.model.named_parameters():
+                    if p is layer.linear.weight:
+                        name = n
+                        break
+                if name is not None:
+                    if hasattr(layer, "weight_state"):
+                        masks[name] = layer.weight_state.state
+                    elif hasattr(layer, "sealed"):
+                        masks[name] = layer.sealed
+            elif hasattr(layer, "conv"):
+                for n, p in self.model.named_parameters():
+                    if p is layer.conv.weight:
+                        if hasattr(layer, "sealed"):
+                            masks[n] = layer.sealed
+                        break
+        return masks
+
     def _ewc_penalty(self) -> torch.Tensor:
         if not self._fisher_sparse:
             return torch.tensor(0.0)
@@ -184,11 +207,16 @@ class LTNEWCTrainer:
             else:
                 self._fisher[n] = fisher[n]
 
-        # Build sparse masks: only track nonzero Fisher entries
+        # Build sparse masks: only committed weights (sealed), not
+        # provisional weights with small nonzero Fisher
+        committed_masks = self._get_committed_masks()
         self._fisher_mask = {}
         self._fisher_sparse = {}
         for n, f in self._fisher.items():
-            mask = f > 1e-10
+            if n in committed_masks:
+                mask = committed_masks[n]
+            else:
+                mask = f > 1e-10
             if mask.any():
                 self._fisher_mask[n] = mask
                 self._fisher_sparse[n] = f[mask]

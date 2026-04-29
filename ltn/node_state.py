@@ -103,9 +103,15 @@ class NodeStateManager(nn.Module):
             + (1 - self.lambda_n) * net_input[active].abs() * delta
         )
 
-        # Silent nodes that cross threshold enter provisional state
+        # Silent nodes that cross threshold enter provisional state.
+        # Enter with tiny positive value (1e-6) — negligible contribution.
+        # True polarity (excitatory/inhibitory) is determined by gradient
+        # sign accumulation over subsequent steps. The initial positive
+        # bias is intentional: it ensures n != 0 so the node is classified
+        # as provisional, not silent, while the sign accumulator gathers
+        # evidence. Nodes heading inhibitory will cross zero during
+        # evolution — this is intended behavior (see evolve_and_seal).
         newly_provisional = active & (self.n == 0) & (self.c > self.theta_n)
-        # Enter with tiny positive value; sign determined later by gradient
         self.n[newly_provisional] = 1e-6
 
     # -----------------------------------------------------------------

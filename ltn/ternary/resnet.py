@@ -250,6 +250,14 @@ class TernaryResNet18(nn.Module):
             layer.sealed.zero_()
         self.fc.sealed.zero_()
 
+    def reset_bn_stats(self):
+        """Reset BatchNorm running statistics. Call at task boundaries
+        to prevent BN from blending statistics across different
+        recruitment regimes."""
+        for m in self.modules():
+            if isinstance(m, nn.BatchNorm2d):
+                m.reset_running_stats()
+
     def warmup_calibrate(
         self, task_loader, target_rho: float = 0.10,
         warmup_epochs: int = 2, device: torch.device = torch.device("cpu"),
