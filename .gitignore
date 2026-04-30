@@ -7,3 +7,4 @@ data/mnist/
 results/**/model.pt
 *.egg-info/
 .claude/
+cache/
