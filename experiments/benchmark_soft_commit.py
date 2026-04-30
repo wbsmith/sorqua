@@ -233,7 +233,11 @@ import types
 model.forward_with_intermediates = types.MethodType(_fwi, model)
 
 # --- Training ---
-optimizer = torch.optim.AdamW(model.parameters(), lr=lr, weight_decay=0.01)
+# DO NOT replace with AdamW — silent weights must not be decayed.
+# See audit finding #3: weight decay erodes pretrained values before commitment.
+optimizer = torch.optim.Adam(model.parameters(), lr=lr)
+assert not isinstance(optimizer, torch.optim.AdamW), \
+    "Use Adam + manual weight decay on committed weights only. See audit finding #3."
 buffer = DifferentialDistillBuffer(per_class=20, temperature=2.0)
 test_loaders = []
 committed = {}
@@ -303,6 +307,20 @@ for task_id in range(num_tasks):
                                 grad[row_start:row_end][mask_dev] *= scale
 
             optimizer.step()
+
+            # Manual weight decay on committed attention weights only
+            with torch.no_grad():
+                for ell_wd, block_wd in enumerate(model.blocks):
+                    qkv_wd = block_wd.attn.qkv
+                    for h_wd in range(n_heads):
+                        mask_wd = committed.get((ell_wd, h_wd))
+                        if mask_wd is None:
+                            continue
+                        mask_dev_wd = mask_wd.to(device)
+                        for proj_idx_wd in range(3):
+                            rs = proj_idx_wd * d_model + h_wd * d_head
+                            re = rs + d_head
+                            qkv_wd.weight.data[rs:re][mask_dev_wd] *= (1 - lr * weight_decay)
 
     buffer.store_task(model, train_loader, classes, device)
 

@@ -147,10 +147,11 @@ def _fwi(self, x):
 import types
 model.forward_with_intermediates = types.MethodType(_fwi, model)
 
-# --- AdamW with committed-only weight decay ---
-# All params get Adam (no decay). We apply weight decay manually
-# only to committed attention weights after each step.
+# DO NOT replace with AdamW — silent weights must not be decayed.
+# See audit finding #3: weight decay erodes pretrained values before commitment.
 optimizer = torch.optim.Adam(model.parameters(), lr=lr)
+assert not isinstance(optimizer, torch.optim.AdamW), \
+    "Use Adam + manual weight decay on committed weights only. See audit finding #3."
 
 def apply_committed_weight_decay():
     """Manual weight decay on committed attention weights only."""
