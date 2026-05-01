@@ -51,8 +51,8 @@ test_transform = transforms.Compose([
 ])
 train_ds = datasets.CIFAR100('./data/cifar100', train=True, transform=train_transform, download=True)
 test_ds = datasets.CIFAR100('./data/cifar100', train=False, transform=test_transform, download=True)
-train_loader = DataLoader(train_ds, batch_size=batch_size, shuffle=True, num_workers=2)
-test_loader = DataLoader(test_ds, batch_size=batch_size, num_workers=2)
+train_loader = DataLoader(train_ds, batch_size=batch_size, shuffle=True, num_workers=0)
+test_loader = DataLoader(test_ds, batch_size=batch_size, num_workers=0)
 
 # --- Model ---
 model = TernaryNodeResNet18(
@@ -85,7 +85,7 @@ def get_lr(epoch):
     return lr_min + 0.5 * (lr_max - lr_min) * (1 + math.cos(math.pi * progress))
 
 # Centroid tracker for delta
-centroid = CentroidTracker(256, 100)
+centroid = CentroidTracker(512, 100)
 
 # --- Diagnostics (run before full training) ---
 def run_diagnostics():
@@ -203,7 +203,7 @@ model = TernaryNodeResNet18(
     eta_n=0.005, lambda_n=0.9, theta_n=0.01, seal_eps_n=0.7,
 ).to(device)
 optimizer = torch.optim.Adam(model.parameters(), lr=lr_max)
-centroid = CentroidTracker(256, 100)
+centroid = CentroidTracker(512, 100)
 
 # Disable commitment during warmup (set epsilon very small → threshold ~1.0)
 original_epsilon = 0.5
