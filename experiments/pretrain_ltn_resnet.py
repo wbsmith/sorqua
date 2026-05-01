@@ -205,10 +205,9 @@ model = TernaryNodeResNet18(
 optimizer = torch.optim.Adam(model.parameters(), lr=lr_max)
 centroid = CentroidTracker(512, 100).to(device)
 
-# Disable commitment during warmup (set epsilon very small → threshold ~1.0)
-original_epsilon = 0.5
-for layer in model._all_conv_layers():
-    layer.epsilon = 0.001
+# Edge commitment active from the start — needed for bootstrapping.
+# Node sealing deferred to epoch 10 (node_warmup_epochs) via
+# collect_gradient_signs(seal=False) in the training loop.
 
 # --- Training ---
 os.makedirs(output_dir, exist_ok=True)
@@ -223,14 +222,10 @@ for epoch in range(num_epochs):
     for pg in optimizer.param_groups:
         pg['lr'] = lr
 
-    # End of edge warmup: calibrate epsilon and reset BN
+    # Reset BN stats at epoch 5 (after initial rapid commitment)
     if epoch == warmup_epochs:
-        for layer in model._all_conv_layers():
-            layer.epsilon = original_epsilon
-            layer.sealed.zero_()  # reset edge seals from warmup
         model.reset_bn_stats()
-        print(f'Edge warmup complete (epoch {warmup_epochs}). '
-              f'Epsilon set to {original_epsilon}, BN reset.', flush=True)
+        print(f'Epoch {warmup_epochs}: BN stats reset.', flush=True)
 
     # End of node warmup: nodes can now seal
     if epoch == node_warmup_epochs:
@@ -287,11 +282,7 @@ for epoch in range(num_epochs):
         delta = centroid.delta_supervised(features, y)
         delta_sum += delta
 
-        if epoch >= warmup_epochs:
-            model.update_recruitment(delta)
-        else:
-            # During warmup, run accumulators but don't commit
-            model.update_recruitment(delta)
+        model.update_recruitment(delta)
 
         # Collect gradient sign evidence. During node warmup (epochs 0-9),
         # accumulate sign but don't seal — let the network learn before
