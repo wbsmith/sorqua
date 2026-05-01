@@ -203,7 +203,7 @@ model = TernaryNodeResNet18(
     eta_n=0.005, lambda_n=0.9, theta_n=0.01, seal_eps_n=0.7,
 ).to(device)
 optimizer = torch.optim.Adam(model.parameters(), lr=lr_max)
-centroid = CentroidTracker(512, 100)
+centroid = CentroidTracker(512, 100).to(device)
 
 # Disable commitment during warmup (set epsilon very small → threshold ~1.0)
 original_epsilon = 0.5
