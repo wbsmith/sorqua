@@ -104,11 +104,15 @@ class TernaryNodeResNet18(nn.Module):
         self.avgpool = nn.AdaptiveAvgPool2d((1, 1))
         self.fc = nn.Linear(512, num_classes)
 
-        # Seed initial edge recruitment
+        # Seed initial edge recruitment and activate corresponding nodes
         if initial_sparsity > 0:
             rng = torch.Generator().manual_seed(seed)
             for layer in self._all_conv_layers():
                 layer.seed(initial_sparsity, generator=rng)
+                # Activate nodes for channels that have seeded edges
+                seeded_channels = layer.sealed.any(dim=(1, 2, 3)).nonzero(as_tuple=True)[0]
+                layer.node_state.activate_from_edges(seeded_channels)
+                layer._prev_sealed = layer.sealed.clone()
 
     def _make_layer(self, planes, num_blocks, stride):
         strides = [stride] + [1] * (num_blocks - 1)
@@ -147,16 +151,15 @@ class TernaryNodeResNet18(nn.Module):
             layer.update_recruitment(delta)
 
     def collect_gradient_signs(self, seal=True):
-        """Collect gradient sign evidence for node states.
+        """Collect gradient sign evidence and evolve node states.
 
-        If seal=False, accumulates sign evidence without sealing.
-        Use during node warmup to gather reliable sign assignments
-        before committing.
+        If seal=False, nodes evolve (n moves toward ±1 based on
+        gradient sign) but don't permanently seal. This lets nodes
+        find their polarity during warmup before locking in.
         """
         for layer in self._all_conv_layers():
             layer.collect_node_gradient_sign()
-            if seal:
-                layer.evolve_and_seal_nodes()
+            layer.evolve_and_seal_nodes(seal=seal)
 
     def reset_bn_stats(self):
         for m in self.modules():

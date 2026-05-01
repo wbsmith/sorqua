@@ -122,8 +122,8 @@ class TernaryConvNodeLayer(TernaryConvLayer):
 
             self.node_state.collect_gradient_sign(raw_mean, act_grad)
 
-    def evolve_and_seal_nodes(self):
-        self.node_state.evolve_and_seal()
+    def evolve_and_seal_nodes(self, seal: bool = True):
+        self.node_state.evolve_and_seal(seal=seal)
 
     def get_node_stats(self) -> dict:
         return self.node_state.get_stats()

@@ -150,10 +150,13 @@ class NodeStateManager(nn.Module):
     # -----------------------------------------------------------------
 
     @torch.no_grad()
-    def evolve_and_seal(self):
-        """Evolve provisional node states toward ±1 and seal at threshold."""
-        # Uses != 0 for the same reason as collect_gradient_sign:
-        # nodes heading inhibitory have n < 0 during their provisional journey.
+    def evolve_and_seal(self, seal: bool = True):
+        """Evolve provisional node states toward ±1. Optionally seal.
+
+        When seal=False, nodes evolve based on gradient sign evidence
+        but are not permanently committed. Use during node warmup to
+        let nodes find their polarity before locking in.
+        """
         provisional = (self.n != 0) & ~self.sealed
 
         if not provisional.any():
@@ -167,17 +170,16 @@ class NodeStateManager(nn.Module):
 
         # Evolve toward committed sign.
         # A node heading toward -1 passes through zero — this is INTENDED.
-        # At n≈0 the node contributes nothing; it hasn't earned its
-        # inhibitory role yet. The smooth zero-crossing is the ternary
-        # state working as designed. Do not add a sign-snap here.
         self.n[provisional] += self.eta_n * direction
         self.n.clamp_(-1.0, 1.0)
+
+        if not seal:
+            return
 
         # Seal nodes that reached threshold
         newly_sealed = provisional & (self.n.abs() >= 1.0 - self.seal_eps)
 
         if newly_sealed.any():
-            # Snap to ±1 based on accumulated sign
             ns_steps = self.sign_steps[newly_sealed].clamp(min=1).float()
             final_sign = torch.sign(self.sign_accumulator[newly_sealed] / ns_steps)
             final_sign[final_sign == 0] = 1.0
