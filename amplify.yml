@@ -1,0 +1,19 @@
+version: 1
+frontend:
+  phases:
+    preBuild:
+      commands:
+        - npm ci
+    build:
+      commands:
+        - env | grep -E '^(AUTH_|SES_|DYNAMODB_|HIBP_|GOOGLE_|META_|MICROSOFT_|AMAZON_|TIKTOK_|TOKEN_|AURORA_|NEXT_PUBLIC_)' >> .env.production
+        - npm run build
+        - cp .env.production .next/.env.production
+  artifacts:
+    baseDirectory: .next
+    files:
+      - '**/*'
+  cache:
+    paths:
+      - node_modules/**/*
+      - .next/cache/**/*

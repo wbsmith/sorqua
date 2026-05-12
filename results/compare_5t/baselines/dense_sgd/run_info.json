@@ -1,8 +1,0 @@
-{
-  "method": "dense_sgd",
-  "description": "Dense SGD (no mitigation)",
-  "dataset": "permuted_mnist",
-  "elapsed_seconds": 33.556593894958496,
-  "num_tasks": 5,
-  "epochs_per_task": 3
-}

@@ -1,8 +1,0 @@
-{
-  "method": "ltn_ewc",
-  "description": "LTN + EWC (hybrid)",
-  "dataset": "permuted_mnist",
-  "elapsed_seconds": 12.313095808029175,
-  "num_tasks": 2,
-  "epochs_per_task": 1
-}

@@ -1,8 +1,0 @@
-{
-  "method": "ewc",
-  "description": "Online EWC",
-  "dataset": "permuted_mnist",
-  "elapsed_seconds": 48.569095849990845,
-  "num_tasks": 5,
-  "epochs_per_task": 3
-}

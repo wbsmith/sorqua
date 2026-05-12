@@ -1,0 +1,37 @@
+# sorqua
+
+> sorqua helps enterprises and investors find the value thread across their data, BI, and AI spend. We deploy open-weight models on infrastructure you own, apply privacy-enhancing technology where it matters, and deliver provable attribution from data to outcome. Founded and led by W. Bryan Smith.
+
+Unifying thesis: your data is your identity — for humans, and for the agents you deploy. Manage it as an asset, value it like one, and spend AI dollars only where attribution actually points.
+
+## Productized offerings
+
+- [Value Thread Audit](https://sorqua.com/solutions/enterprise/value-audit): 3–4 weeks, $15–40K. Maps your existing data → BI → AI spend to a value chain, identifies gaps, and produces a 90-day plan. For enterprises and PE-backed portfolio companies who have AI/BI investment but can't see the return.
+- [AI Agent Capability Audit](https://sorqua.com/solutions/enterprise/capability-audit): 4–6 weeks, $25–100K (three tiers). Evaluates deployed or candidate AI agents with Shapley-based attribution diagnostics. Output: a capability report telling you which agents to keep, cut, or replace.
+
+## Solutions by audience
+
+- [Enterprise](https://sorqua.com/solutions/enterprise): data asset valuation, AI spend optimization, secure data operations, identity and access governance.
+- [Private Equity](https://sorqua.com/solutions/investors/private-equity): standardize operational efficiency across portfolio companies with proprietary AI implementations on their own infrastructure.
+- [Venture Capital](https://sorqua.com/solutions/investors/venture-capital): tech enablement diligence and post-investment value creation.
+- [Small Business](https://sorqua.com/solutions/small-business): pragmatic automation that respects your data.
+- [Personal](https://sorqua.com/solutions/personal): tools to protect and own your aggregate data identity as a consumer.
+
+## About
+
+- [Enterprise positioning](https://sorqua.com/about/enterprise): how we work with enterprises — four phases from data asset valuation through internal capability transfer.
+- [Consumer positioning](https://sorqua.com/about/consumer): the consumer-side mission to protect personal data as an asset.
+
+## Research and writing
+
+- [Research index](https://sorqua.com/research): whitepapers and technical writing on AI attribution, privacy-enhancing tech, and enterprise AI cost optimization.
+- [RSS feed](https://sorqua.com/research/rss.xml)
+
+## Differentiation
+
+Unlike generalist consulting firms, sorqua combines: (1) deep expertise in privacy-enhancing technologies (differential privacy, homomorphic encryption, federated learning, secure enclaves, zero-knowledge proofs), (2) attribution methodology built on Shapley value decomposition for multi-agent and multi-component AI systems, and (3) implementation on open-weight models running on the client's own infrastructure — never on a hyperscaler API where the client's data becomes the vendor's training fuel.
+
+## Contact
+
+- [Contact form](https://sorqua.com/contact)
+- Email: hello@sorqua.com

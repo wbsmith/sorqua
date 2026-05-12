@@ -1,0 +1,44 @@
+{
+  "name": "sorqua",
+  "version": "0.1.0",
+  "private": true,
+  "scripts": {
+    "dev": "next dev",
+    "build": "next build",
+    "start": "next start",
+    "lint": "eslint"
+  },
+  "dependencies": {
+    "@aws-sdk/client-bedrock-runtime": "^3.990.0",
+    "@aws-sdk/client-cognito-identity-provider": "^3.990.0",
+    "@aws-sdk/client-dynamodb": "^3.990.0",
+    "@aws-sdk/client-rds-data": "^3.990.0",
+    "@aws-sdk/client-s3": "^3.987.0",
+    "@aws-sdk/client-ses": "^3.986.0",
+    "@aws-sdk/lib-dynamodb": "^3.990.0",
+    "@aws-sdk/s3-request-presigner": "^3.995.0",
+    "@types/yauzl": "^2.10.3",
+    "lucide-react": "^0.563.0",
+    "mailparser": "^3.9.3",
+    "next": "^16.2.6",
+    "next-auth": "^5.0.0-beta.30",
+    "next-mdx-remote": "^6.0.0",
+    "react": "^19.2.6",
+    "react-dom": "^19.2.6",
+    "rehype-autolink-headings": "^7.1.0",
+    "rehype-slug": "^6.0.0",
+    "remark-gfm": "^4.0.1",
+    "yauzl": "^3.2.0"
+  },
+  "devDependencies": {
+    "@tailwindcss/postcss": "^4",
+    "@types/mailparser": "^3.4.6",
+    "@types/node": "^20",
+    "@types/react": "^19",
+    "@types/react-dom": "^19",
+    "eslint": "^9",
+    "eslint-config-next": "16.1.6",
+    "tailwindcss": "^4",
+    "typescript": "^5"
+  }
+}

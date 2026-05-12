@@ -1,0 +1,87 @@
+---
+title: Your Data Is Your Identity — A Maturity Model for Enterprise AI
+description: For people and for agents, identity is the aggregate of data and verified capability over time. A five-stage maturity model that tells you where your organization actually is — not where the board deck says you are.
+date: 2026-05-05
+tags: [Data Strategy, Enterprise AI, Maturity Model, Data Asset Valuation]
+author: W. Bryan Smith
+---
+
+There's a useful provocation buried in the language we use about consumer data. When privacy people say "your data is your identity," they mean it literally — the aggregate of records about you, across services, over time, is what defines you as a participant in the digital economy. Your purchase history, your search trajectory, your location traces, your social graph, your authentication signatures. The composite, not any single record, *is* you in the systems that matter.
+
+The same framing applies to agents. An AI agent's identity in a marketplace is not its model card or its vendor claim. It's the aggregate of outcomes it has produced across tasks, weighted by verification, decayed over time. The composite of empirical behavior *is* the agent.
+
+And the same framing applies to enterprises. Your organization's data — its history, its operations, its customer relationships, its model outputs — is an aggregate identity that defines what you can do, what you can offer, what you're worth. Most enterprises do not treat it that way. Most enterprises treat data as cost.
+
+This piece is a maturity model for moving from data-as-cost to data-as-identity. It is intentionally honest about what each stage costs and what each stage unlocks.
+
+## Stage 1 — Data is cost
+
+You collect data because operations require you to. You store it because retention policy demands it. You secure it because incidents are expensive. You analyze a slice of it for reporting. The CFO views the data infrastructure budget as a tax on doing business. The CDO, if you have one, reports to IT.
+
+**Signals you are here:** No one in finance can quantify what data is worth to the business. The "AI strategy" is "we have a Copilot license." Data quality is somebody else's problem. Privacy is a compliance checkbox.
+
+**To move to Stage 2:** Inventory what you actually have. Not the database list — the *content*. Which datasets have unique competitive value? Which are commodities? Which would a competitor pay for if they could? This is uncomfortable work because it forces honest comparisons with what other firms in your space already have. Do it anyway.
+
+## Stage 2 — Data is asset
+
+You have an inventory and a rough valuation. The CDO reports to the COO or CFO. Specific datasets are tagged as strategic; others are tagged as commodity. There is a budget for improving the quality of the strategic ones and a roadmap for retiring the commodity ones to cheaper storage.
+
+You haven't done much with this yet, but you can answer "what is our data worth?" with a number you'd defend in a board meeting. That's already more than most of your peers can do.
+
+**Signals you are here:** Strategic vs. commodity is labeled in the catalog. Data quality has measurable, tracked KPIs. There is at least one project that explicitly monetizes a dataset internally (better personalization, better pricing, faster underwriting).
+
+**To move to Stage 3:** Connect data assets to *outcomes*, with attribution. Not "this dataset enables our recommender system." That's coupling, not attribution. The Stage 3 statement is: "This dataset, integrated this way, contributes X basis points to recommender performance, which is worth Y in revenue, after accounting for the contributions of the model, the feature store, the experimentation infrastructure, and the production system that delivers it." See [the attribution problem](/research/ai-spend-audit-attribution-problem) for the methodology.
+
+## Stage 3 — Data has provable attribution
+
+You don't just know what data you have; you know what each dataset is worth, attributable to specific outcomes. AI initiatives are evaluated on contribution to outcomes, not on activity (deployed agents, trained models, published notebooks). Vendors are evaluated on Shapley-style marginal contribution against the alternatives you could have run.
+
+You can answer "if we cut our $4M annual spend on data tooling by 20%, what specifically breaks?" with attribution data, not vibes.
+
+**Signals you are here:** AI vendor renewals require Shapley-style contribution analysis. The data-quality budget is justified by attributed outcome improvements. Cross-team budget allocation uses outcome-attributed value as the input.
+
+**To move to Stage 4:** Move from "we can attribute" to "we can attribute *under privacy constraints we set*." Which means picking up the [privacy-enhancing tech stack](/research/privacy-enhancing-tech-stack-enterprise-ai) and starting to operate workloads that were previously blocked because of data sensitivity.
+
+## Stage 4 — Data assets are privacy-controlled and unlockable
+
+You have a working understanding of which workloads can run on which data under which privacy guarantees. Differential privacy is in production for at least one workload. Federated learning is in production or in serious pilot. You can deploy open-weight models inside secure enclaves on infrastructure you control. The previously-blocked use cases are now scoped projects.
+
+The competitive significance: workloads that your peers can't run because they don't have the PET expertise, you can run. You have moved from "compliance is a brake" to "compliance-aware AI is a moat."
+
+**Signals you are here:** At least one model in production uses PET — differential privacy, federated learning, or TEEs. The legal and compliance functions are partners in AI architecture, not late-stage reviewers. You can quote specific privacy guarantees (ε values, attestation reports, threat models) to enterprise customers and they accept them as durable.
+
+**To move to Stage 5:** Operationalize the loop. Outcomes feed back into data asset valuation. Attribution feeds back into vendor selection. Privacy guarantees feed back into product positioning. You don't just have the capabilities — you have a continuous reinvestment cycle from data identity → outcomes → strengthened identity.
+
+## Stage 5 — Data identity is the moat
+
+Your data assets, your privacy-enhancing capabilities, and your attribution discipline are visibly compounding. New use cases are easier because old ones built the foundation. Customers, partners, and regulators treat your data handling as evidence of competence, not as a checkbox. Acquisitions are evaluated partly on the integration value of their data assets to yours.
+
+When your CEO talks about "AI strategy," it is not a slide deck. It is a description of an operating capability you visibly have.
+
+**Signals you are here:** Customers select you partly because of how you handle data. Regulators reference your practices as good examples (rather than just clearing your compliance reports). Competitors are visibly imitating your privacy posture in their marketing.
+
+Very few organizations are here. The ones that are tend to be quiet about it.
+
+## Where most organizations actually are
+
+Honest distribution, based on what we see:
+
+| Stage | What it looks like | Approximate share of enterprises with material AI spend |
+|---|---|---|
+| 1 — Data is cost | "We have a Copilot license." | ~40% |
+| 2 — Data is asset | Inventory and valuation exist. | ~35% |
+| 3 — Provable attribution | AI investments evaluated on attribution. | ~15% |
+| 4 — Privacy-controlled | PET in production for at least one workload. | ~8% |
+| 5 — Data identity is the moat | Compounding capability. | ~2% |
+
+The board deck almost always claims one stage higher than the operating reality. The audit committee finds out the truth a quarter later. The competitive consequence of staying at a lower stage compounds.
+
+## Why this maturity model is different
+
+Most AI maturity models are linear in the wrong dimension. They progress on activity — "we have an AI strategy" → "we have an AI center of excellence" → "we have an AI platform." None of those is an outcome. None of those is attributable to specific value. None of those touches privacy as a real architectural concern rather than a compliance overlay.
+
+This model progresses on *capability of the data asset itself*. The activity follows from the capability, not the other way around. The privacy posture is intrinsic, not bolted on. The attribution is empirical, not assumed.
+
+If you want to assess where you actually are — not where the deck says you are — that's what our [Value Thread Audit](/solutions/enterprise/value-audit) is designed to produce. The maturity placement is the first artifact, and the 90-day plan is the second.
+
+The data is your identity. Manage it like one.
