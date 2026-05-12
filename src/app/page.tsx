@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Image from "next/image";
 import Link from "next/link";
 import {
   ArrowRight,
@@ -27,9 +28,17 @@ export default function HomePage() {
       <Navbar />
       <main className="min-h-screen">
         {/* Hero */}
-        <section className="relative pt-32 pb-20 px-4 sm:px-6 lg:px-8 overflow-hidden">
+        <section className="relative pt-32 pb-20 px-4 sm:px-6 lg:px-8">
           <div className="absolute inset-0 bg-gradient-to-b from-primary/5 to-transparent pointer-events-none" />
-          <div className="max-w-7xl mx-auto text-center relative">
+          {/* Logo watermark: fixed to viewport, behind hero text. The opaque
+              wrapper below the hero scrolls over this as the user scrolls. */}
+          <div
+            aria-hidden
+            className="fixed left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 pointer-events-none opacity-[0.3] z-0"
+          >
+            <Image src="/sorqua-logo.svg" alt="" width={760} height={760} priority={false} />
+          </div>
+          <div className="max-w-7xl mx-auto text-center relative z-10">
             <h2 className="text-sm sm:text-base font-mono uppercase tracking-widest text-primary mb-6">
               Go Beyond Artificial
             </h2>
@@ -52,6 +61,9 @@ export default function HomePage() {
           </div>
         </section>
 
+        {/* Everything after the hero gets a semi-transparent z-stacked container
+            so the fixed hero logo watermark peeks through subtly. */}
+        <div className="relative z-10 bg-background/80">
         {/* Credibility */}
         <FadeIn>
           <section className="py-12 border-y border-border">
@@ -302,6 +314,7 @@ export default function HomePage() {
             </div>
           </section>
         </FadeIn>
+        </div>
       </main>
       <Footer />
     </>

@@ -22,8 +22,8 @@ export default function Navbar() {
         <div className="flex items-center justify-between h-16">
           {/* Logo */}
           <Link href="/" className="flex items-center gap-2">
-            <Image src="/sorqua-logo.svg" alt="sorqua" width={28} height={28} className="rounded-full" />
-            <span className="text-xl font-semibold text-foreground">
+            <Image src="/sorqua-logo.svg" alt="sorqua" width={44} height={44} className="rounded-full" />
+            <span className="text-2xl font-semibold text-foreground">
               sor<span className="text-primary">qua</span>
             </span>
           </Link>
