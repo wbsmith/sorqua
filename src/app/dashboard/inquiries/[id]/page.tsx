@@ -11,6 +11,7 @@ import {
   Clock,
   Building,
   X,
+  Trash2,
 } from "lucide-react";
 import Card from "@/components/ui/Card";
 import Button from "@/components/ui/Button";
@@ -54,6 +55,30 @@ export default function InquiryDetailPage() {
   const [replyMessage, setReplyMessage] = useState("");
   const [replySending, setReplySending] = useState(false);
   const [statusUpdating, setStatusUpdating] = useState(false);
+  const [deleting, setDeleting] = useState(false);
+
+  const handleDelete = async () => {
+    if (!inquiry) return;
+    const confirmed = window.confirm(
+      `Delete this inquiry from ${inquiry.from} <${inquiry.email}>?\n\nSubject: ${inquiry.subject}\n\nThis permanently removes the inquiry, all its messages, and the original incoming email. It cannot be undone.`,
+    );
+    if (!confirmed) return;
+    setDeleting(true);
+    try {
+      const res = await fetch(`/api/inquiries/${id}`, { method: "DELETE" });
+      if (!res.ok) {
+        const body = await res.json().catch(() => ({}));
+        alert(`Delete failed: ${body.error || res.statusText}`);
+        setDeleting(false);
+        return;
+      }
+      router.push("/dashboard/inquiries");
+    } catch (err) {
+      console.error("Delete error:", err);
+      alert("Delete failed");
+      setDeleting(false);
+    }
+  };
 
   const fetchInquiry = async () => {
     setLoading(true);
@@ -174,6 +199,20 @@ export default function InquiryDetailPage() {
               Close
             </Button>
           )}
+          <Button
+            variant="outline"
+            size="sm"
+            onClick={handleDelete}
+            disabled={deleting}
+            className="!border-red-500/30 !text-red-400 hover:!bg-red-500/10"
+          >
+            {deleting ? (
+              <Loader2 className="w-4 h-4 mr-1 animate-spin" />
+            ) : (
+              <Trash2 className="w-4 h-4 mr-1" />
+            )}
+            Delete
+          </Button>
         </div>
       </div>
 

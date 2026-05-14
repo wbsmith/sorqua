@@ -9,6 +9,7 @@ import {
   Inbox,
   Clock,
   Filter,
+  Trash2,
 } from "lucide-react";
 import Card from "@/components/ui/Card";
 import Button from "@/components/ui/Button";
@@ -53,6 +54,36 @@ export default function InquiriesPage() {
   const [inquiries, setInquiries] = useState<Inquiry[]>([]);
   const [loading, setLoading] = useState(true);
   const [activeFilter, setActiveFilter] = useState<string>("all");
+  const [deletingId, setDeletingId] = useState<string | null>(null);
+
+  const handleDelete = async (
+    e: React.MouseEvent,
+    inquiry: Inquiry,
+  ) => {
+    e.preventDefault();
+    e.stopPropagation();
+    const confirmed = window.confirm(
+      `Delete the inquiry from ${inquiry.from} <${inquiry.email}>?\n\nSubject: ${inquiry.subject}\n\nThis permanently removes the inquiry, all its messages, and the original incoming email. It cannot be undone.`,
+    );
+    if (!confirmed) return;
+    setDeletingId(inquiry.id);
+    try {
+      const res = await fetch(`/api/inquiries/${inquiry.id}`, {
+        method: "DELETE",
+      });
+      if (!res.ok) {
+        const body = await res.json().catch(() => ({}));
+        alert(`Delete failed: ${body.error || res.statusText}`);
+        return;
+      }
+      setInquiries((prev) => prev.filter((i) => i.id !== inquiry.id));
+    } catch (err) {
+      console.error("Delete error:", err);
+      alert("Delete failed");
+    } finally {
+      setDeletingId(null);
+    }
+  };
 
   const fetchInquiries = async () => {
     setLoading(true);
@@ -172,6 +203,19 @@ export default function InquiriesPage() {
                     <span className="text-xs text-text-muted whitespace-nowrap">
                       {timeAgo(inquiry.created)}
                     </span>
+                    <button
+                      type="button"
+                      onClick={(e) => handleDelete(e, inquiry)}
+                      disabled={deletingId === inquiry.id}
+                      title="Delete inquiry"
+                      className="ml-1 p-1 rounded text-text-muted hover:text-red-400 hover:bg-red-500/10 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+                    >
+                      {deletingId === inquiry.id ? (
+                        <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                      ) : (
+                        <Trash2 className="w-3.5 h-3.5" />
+                      )}
+                    </button>
                   </div>
                 </div>
               </Link>

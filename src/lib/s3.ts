@@ -1,4 +1,10 @@
-import { S3Client, GetObjectCommand, PutObjectCommand, ListObjectsV2Command } from "@aws-sdk/client-s3";
+import {
+  S3Client,
+  GetObjectCommand,
+  PutObjectCommand,
+  ListObjectsV2Command,
+  DeleteObjectsCommand,
+} from "@aws-sdk/client-s3";
 
 const BUCKET = "sorqua-emails";
 
@@ -12,4 +18,10 @@ export function getS3Client() {
   });
 }
 
-export { BUCKET, GetObjectCommand, PutObjectCommand, ListObjectsV2Command };
+export {
+  BUCKET,
+  GetObjectCommand,
+  PutObjectCommand,
+  ListObjectsV2Command,
+  DeleteObjectsCommand,
+};

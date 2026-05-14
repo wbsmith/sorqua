@@ -6,6 +6,7 @@ import {
   GetObjectCommand,
   PutObjectCommand,
   ListObjectsV2Command,
+  DeleteObjectsCommand,
 } from "@/lib/s3";
 
 export async function GET(
@@ -137,6 +138,111 @@ export async function PATCH(
     return NextResponse.json(
       { error: "Failed to update inquiry" },
       { status: 500 }
+    );
+  }
+}
+
+async function listAllKeys(
+  s3: ReturnType<typeof getS3Client>,
+  prefix: string,
+): Promise<string[]> {
+  const keys: string[] = [];
+  let token: string | undefined;
+  do {
+    const res = await s3.send(
+      new ListObjectsV2Command({
+        Bucket: BUCKET,
+        Prefix: prefix,
+        ContinuationToken: token,
+      }),
+    );
+    (res.Contents || []).forEach((o) => o.Key && keys.push(o.Key));
+    token = res.IsTruncated ? res.NextContinuationToken : undefined;
+  } while (token);
+  return keys;
+}
+
+async function batchDelete(
+  s3: ReturnType<typeof getS3Client>,
+  keys: string[],
+): Promise<void> {
+  for (let i = 0; i < keys.length; i += 1000) {
+    const chunk = keys.slice(i, i + 1000);
+    await s3.send(
+      new DeleteObjectsCommand({
+        Bucket: BUCKET,
+        Delete: { Objects: chunk.map((Key) => ({ Key })), Quiet: true },
+      }),
+    );
+  }
+}
+
+export async function DELETE(
+  _request: NextRequest,
+  { params }: { params: Promise<{ id: string }> },
+) {
+  const session = await auth();
+  if (!session?.user || session.user.role !== "admin") {
+    return NextResponse.json({ error: "Forbidden" }, { status: 403 });
+  }
+
+  try {
+    const { id } = await params;
+    if (!/^[\w-]+$/.test(id)) {
+      return NextResponse.json({ error: "Invalid id" }, { status: 400 });
+    }
+
+    const s3 = getS3Client();
+
+    // 1. List everything under inquiries/{id}/
+    const inquiryKeys = await listAllKeys(s3, `inquiries/${id}/`);
+    if (inquiryKeys.length === 0) {
+      return NextResponse.json({ error: "Not found" }, { status: 404 });
+    }
+
+    // 2. Find sidecars in incoming-processed/ that route to this inquiry,
+    //    so we can also nuke the raw MIME in incoming/.
+    const sidecarKeys = await listAllKeys(s3, "incoming-processed/");
+    const rawKeysToDelete: string[] = [];
+    const sidecarKeysToDelete: string[] = [];
+
+    await Promise.all(
+      sidecarKeys.map(async (key) => {
+        try {
+          const obj = await s3.send(
+            new GetObjectCommand({ Bucket: BUCKET, Key: key }),
+          );
+          const sidecar = JSON.parse(await obj.Body!.transformToString());
+          if (sidecar.inquiryId === id && sidecar.rawKey) {
+            rawKeysToDelete.push(sidecar.rawKey);
+            sidecarKeysToDelete.push(key);
+          }
+        } catch {
+          // sidecar unreadable; leave it alone
+        }
+      }),
+    );
+
+    const allToDelete = [
+      ...inquiryKeys,
+      ...rawKeysToDelete,
+      ...sidecarKeysToDelete,
+    ];
+    await batchDelete(s3, allToDelete);
+
+    return NextResponse.json({
+      deleted: {
+        inquiryObjects: inquiryKeys.length,
+        rawIncoming: rawKeysToDelete.length,
+        sidecars: sidecarKeysToDelete.length,
+      },
+    });
+  } catch (error) {
+    console.error("Delete inquiry error:", error);
+    const detail = error instanceof Error ? error.message : String(error);
+    return NextResponse.json(
+      { error: "Failed to delete inquiry", detail },
+      { status: 500 },
     );
   }
 }
