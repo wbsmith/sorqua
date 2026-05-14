@@ -57,6 +57,10 @@ export default function InquiriesPage() {
   const fetchInquiries = async () => {
     setLoading(true);
     try {
+      // Pull any new emails out of the inbox before listing inquiries.
+      // Best-effort: failures here shouldn't block the list.
+      await fetch("/api/inbox/ingest", { method: "POST" }).catch(() => {});
+
       const url =
         activeFilter === "all"
           ? "/api/inquiries"

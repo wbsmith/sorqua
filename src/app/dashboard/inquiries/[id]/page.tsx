@@ -58,6 +58,9 @@ export default function InquiryDetailPage() {
   const fetchInquiry = async () => {
     setLoading(true);
     try {
+      // Pull any new inbound replies out of the inbox first.
+      await fetch("/api/inbox/ingest", { method: "POST" }).catch(() => {});
+
       const res = await fetch(`/api/inquiries/${id}`);
       if (!res.ok) throw new Error("Failed to load");
       const data = await res.json();
