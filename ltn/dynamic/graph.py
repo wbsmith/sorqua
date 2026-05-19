@@ -69,11 +69,13 @@ class AttentionHead(nn.Module):
         r: torch.Tensor,
         r_read: torch.Tensor | None = None,
         theta_commit: float = 0.5,
+        epsilon_silent: float = 0.01,
     ) -> torch.Tensor:
         """Compute attention and return write contribution.
 
         r: residual stream [B, T, d]
         r_read: masked input for queries (if committed with predecessors)
+        epsilon_silent: small write for silent heads (bootstrapping signal)
         """
         if r_read is None:
             r_read = r
@@ -92,7 +94,7 @@ class AttentionHead(nn.Module):
         self._activity = raw.detach().norm(dim=-1).mean().item()
 
         if self.state == "silent":
-            return torch.zeros_like(raw)
+            return epsilon_silent * raw
 
         elif self.state == "provisional":
             alpha = torch.sigmoid(self.A_self / theta_commit)
@@ -127,7 +129,8 @@ class MLPNeuron(nn.Module):
     def gain(self) -> float:
         return 1.0 + F.softplus(self.gain_param).item()
 
-    def forward(self, r: torch.Tensor, theta_commit: float = 0.5) -> torch.Tensor:
+    def forward(self, r: torch.Tensor, theta_commit: float = 0.5,
+                epsilon_silent: float = 0.01) -> torch.Tensor:
         pre = self.w_in(r)            # [B, T, 1]
         act = F.gelu(pre)             # [B, T, 1]
         out = self.w_out(act)         # [B, T, d]
@@ -135,7 +138,7 @@ class MLPNeuron(nn.Module):
         self._activity = act.detach().abs().mean().item()
 
         if self.state == "silent":
-            return torch.zeros_like(out)
+            return epsilon_silent * out
         elif self.state == "provisional":
             alpha = torch.sigmoid(self.A_self / theta_commit)
             return alpha * out
@@ -158,6 +161,8 @@ class DynamicGraphTransformer(nn.Module):
         n_heads: int = 16,
         n_mlp: int = 64,
         max_seq_len: int = 32,
+        n_seed_heads: int = 2,
+        epsilon_silent: float = 0.01,
         # Structural hyperparameters
         lambda_decay: float = 0.955,
         theta_head: float = 0.1,
@@ -171,6 +176,7 @@ class DynamicGraphTransformer(nn.Module):
         self.d_head = d_head
         self.n_heads = n_heads
         self.n_mlp = n_mlp
+        self.epsilon_silent = epsilon_silent
         self.lambda_decay = lambda_decay
         self.theta_head = theta_head
         self.theta_edge = theta_edge
@@ -186,6 +192,10 @@ class DynamicGraphTransformer(nn.Module):
         self.heads = nn.ModuleList([
             AttentionHead(d_model, d_head) for _ in range(n_heads)
         ])
+
+        # Seed initial heads as provisional (bootstrapping)
+        for i in range(min(n_seed_heads, n_heads)):
+            self.heads[i].state = "provisional"
 
         # MLP neuron pool
         self.mlp_neurons = nn.ModuleList([
@@ -259,12 +269,12 @@ class DynamicGraphTransformer(nn.Module):
         for idx in depth_order:
             head = self.heads[idx]
             r_read = self._build_read_input(idx, r)
-            write = head(r, r_read, self.theta_commit)
+            write = head(r, r_read, self.theta_commit, self.epsilon_silent)
             r = r + write
 
         # Process MLP neurons
         for neuron in self.mlp_neurons:
-            r = r + neuron(r, self.theta_commit)
+            r = r + neuron(r, self.theta_commit, self.epsilon_silent)
 
         logits = self.unembed(self.ln_out(r))
         return logits
