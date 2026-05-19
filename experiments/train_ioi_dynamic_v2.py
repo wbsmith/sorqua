@@ -48,7 +48,6 @@ model = DynamicGraphTransformer(
     n_heads=16,
     n_mlp=64,
     max_seq_len=max_len,
-    n_seed_heads=2,
     epsilon_silent=0.01,
     lambda_decay=0.8,        # fast bootstrap — will switch to 0.955 at epoch 10
     theta_head=0.005,        # lower: fire during learning window

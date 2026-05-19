@@ -97,7 +97,9 @@ class AttentionHead(nn.Module):
             return epsilon_silent * raw
 
         elif self.state == "provisional":
-            alpha = torch.sigmoid(self.A_self / theta_commit)
+            # Scale from epsilon_silent up to 1.0 as evidence accumulates
+            progress = min(self.A_self.item() / theta_commit, 1.0)
+            alpha = epsilon_silent + progress * (1.0 - epsilon_silent)
             return alpha * raw
 
         else:  # committed
@@ -140,7 +142,8 @@ class MLPNeuron(nn.Module):
         if self.state == "silent":
             return epsilon_silent * out
         elif self.state == "provisional":
-            alpha = torch.sigmoid(self.A_self / theta_commit)
+            progress = min(self.A_self.item() / theta_commit, 1.0)
+            alpha = epsilon_silent + progress * (1.0 - epsilon_silent)
             return alpha * out
         else:
             return self.valence * self.gain * out
@@ -161,7 +164,6 @@ class DynamicGraphTransformer(nn.Module):
         n_heads: int = 16,
         n_mlp: int = 64,
         max_seq_len: int = 32,
-        n_seed_heads: int = 2,
         epsilon_silent: float = 0.01,
         # Structural hyperparameters
         lambda_decay: float = 0.955,
@@ -188,19 +190,26 @@ class DynamicGraphTransformer(nn.Module):
         self.token_embed = nn.Embedding(vocab_size, d_model)
         self.pos_embed = nn.Embedding(max_seq_len, d_model)
 
-        # Head pool
+        # Head pool — all start provisional with small random evidence
+        # (structural equality: no head has a commitment advantage)
         self.heads = nn.ModuleList([
             AttentionHead(d_model, d_head) for _ in range(n_heads)
         ])
+        for head in self.heads:
+            head.state = "provisional"
+            head.A_self.fill_(
+                torch.empty(1).uniform_(0, theta_head * 0.1).item()
+            )
 
-        # Seed initial heads as provisional (bootstrapping)
-        for i in range(min(n_seed_heads, n_heads)):
-            self.heads[i].state = "provisional"
-
-        # MLP neuron pool
+        # MLP neuron pool — same: all provisional, small random evidence
         self.mlp_neurons = nn.ModuleList([
             MLPNeuron(d_model) for _ in range(n_mlp)
         ])
+        for neuron in self.mlp_neurons:
+            neuron.state = "provisional"
+            neuron.A_self.fill_(
+                torch.empty(1).uniform_(0, theta_head * 0.1).item()
+            )
 
         # Output
         self.ln_out = nn.LayerNorm(d_model)
