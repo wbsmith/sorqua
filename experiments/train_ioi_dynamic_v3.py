@@ -43,7 +43,7 @@ model = DynamicGraphTransformer(
     lambda_decay=0.955,       # no fast bootstrap — slow accumulation throughout
     theta_head=0.05,          # moderate: provisional → committed needs sustained evidence
     theta_edge=0.3,           # original value
-    theta_commit=0.2,         # high enough for genuine selection over 20+ epochs
+    theta_commit=2.0,         # high: only top 2-3 heads cross during learning window
     k_svd=4,
     lambda_depth=0.01,
 ).to(device)
