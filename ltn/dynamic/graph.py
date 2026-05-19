@@ -179,6 +179,9 @@ class DynamicGraphTransformer(nn.Module):
         beta_lateral: float = 0.5,
         gamma_global: float = 2.0,
         gamma_noise_std: float = 0.3,
+        # Edge alignment method: "svd" (accurate, CPU fallback on MPS)
+        # or "frobenius" (fast, runs on MPS, no top-k selection)
+        edge_align_method: str = "svd",
     ):
         super().__init__()
         self.d_model = d_model
@@ -192,6 +195,7 @@ class DynamicGraphTransformer(nn.Module):
         self.theta_commit = theta_commit
         self.k_svd = k_svd
         self.lambda_depth = lambda_depth
+        self.edge_align_method = edge_align_method
         self.beta_lateral = beta_lateral
         self.gamma_global = gamma_global
         self.gamma_noise_std = gamma_noise_std
@@ -435,14 +439,20 @@ class DynamicGraphTransformer(nn.Module):
                 if i == j:
                     continue
 
-                W_O_i = self.heads[i].W_O.weight
-                W_Q_j = self.heads[j].W_Q.weight
+                W_O_i = self.heads[i].W_O.weight  # [d_model, d_head]
+                W_Q_j = self.heads[j].W_Q.weight  # [d_head, d_model]
 
-                U_O, _, _ = torch.linalg.svd(W_O_i, full_matrices=False)
-                U_Q, _, _ = torch.linalg.svd(W_Q_j.T, full_matrices=False)
-
-                k = min(self.k_svd, U_O.shape[1], U_Q.shape[1])
-                coact = torch.norm(U_O[:, :k].T @ U_Q[:, :k]).item() / k
+                if self.edge_align_method == "frobenius":
+                    # Fast: Frobenius norm of W_O^T @ W_Q^T, no SVD needed
+                    # Measures raw subspace overlap, runs on MPS
+                    alignment = W_O_i.T @ W_Q_j.T  # [d_head, d_head]
+                    coact = alignment.norm().item() / self.d_head
+                else:
+                    # Accurate: top-k SVD subspace alignment (CPU fallback on MPS)
+                    U_O, _, _ = torch.linalg.svd(W_O_i, full_matrices=False)
+                    U_Q, _, _ = torch.linalg.svd(W_Q_j.T, full_matrices=False)
+                    k = min(self.k_svd, U_O.shape[1], U_Q.shape[1])
+                    coact = torch.norm(U_O[:, :k].T @ U_Q[:, :k]).item() / k
 
                 self.edge_accumulators[j][i] = (
                     self.lambda_decay * self.edge_accumulators[j][i]
