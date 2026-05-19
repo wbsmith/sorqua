@@ -1,0 +1,24 @@
+# Baseline configurations for Experiment 1
+
+network:
+  activation: relu
+  cifar100: [3072, 2000, 2000, 100]
+  mnist: [784, 400, 400, 10]
+
+training:
+  lr: 0.001
+  batch_size: 64
+  epochs_per_task: 5
+  seed: 42
+
+ewc:
+  lambda: 400.0
+
+ltn:
+  tau_act: 0.1
+  lambda_decay: 0.9
+  threshold: 0.5
+  initial_sparsity: 0.02
+
+ltn_ewc:
+  delta_mode: centroid_sup

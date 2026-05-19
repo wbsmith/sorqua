@@ -1,0 +1,190 @@
+\documentclass[11pt,letterpaper]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb}
+\usepackage{hyperref}
+\usepackage{natbib}
+\usepackage{booktabs}
+\usepackage{graphicx}
+\usepackage{xcolor}
+\usepackage{microtype}
+
+\hypersetup{colorlinks=true, linkcolor=blue, citecolor=blue, urlcolor=blue}
+
+\title{\textbf{Co-Activation Spectra as a Map of General vs.\
+Task-Specific Structure in Pretrained Vision Transformers}\\[6pt]
+\large Research Brief}
+\author{}
+\date{\today}
+
+\begin{document}
+\maketitle
+
+% -----------------------------------------------------------------------
+\section*{The Idea}
+% -----------------------------------------------------------------------
+
+When a pretrained Vision Transformer (ViT) is fine-tuned sequentially
+on a series of tasks, different attention heads respond differently to
+each task's data distribution. Some heads encode general visual
+structure that is stable across tasks; others encode task-specific
+patterns that vary substantially from one task to the next.
+
+We propose characterizing this variation through the \emph{co-activation
+cross-covariance matrix} of each attention head, decomposed via SVD
+across tasks. The resulting spectra --- one per layer, per head, per
+task --- form a structured object whose geometry reflects the
+functional organization of the pretrained model under sequential
+fine-tuning.
+
+Specifically, for head $h$ in layer $\ell$ and task $k$, define:
+
+\begin{equation}
+C^{(h,\ell,k)}_{ij} = \mathbb{E}_{x \sim \mathcal{D}_k}
+\left[ x_i \cdot (\mathrm{AttnOut}^{(\ell)})_j \right]
+\label{eq:coact}
+\end{equation}
+
+where $x_i$ is the $i$-th dimension of the input embedding to
+layer $\ell$ and $(\mathrm{AttnOut}^{(\ell)})_j$ is the $j$-th
+dimension of the attention output, both measured over the frozen
+pretrained model (no gradients, no updates). The SVD
+$C = U\Sigma V^T$ then gives:
+
+\begin{itemize}
+  \item \textbf{Singular value spectrum}: how much variance is
+    explained by each co-activation direction. A rapidly decaying
+    spectrum (low effective rank) indicates the head is computing
+    a low-dimensional transformation on this task's data. A slowly
+    decaying spectrum indicates high-dimensional co-activation
+    structure.
+  \item \textbf{Effective rank $k_\tau$}: the minimum number of
+    singular vectors needed to explain fraction $\tau$ of total
+    variance. This is a scalar summary of spectral complexity per
+    head per task.
+  \item \textbf{Cross-task spectral similarity}: the alignment
+    between the leading singular vectors of $C^{(h,\ell,k)}$ and
+    $C^{(h,\ell,k')}$ for tasks $k \neq k'$. High alignment means
+    the head is encoding similar co-activation structure across
+    tasks (general); low alignment means the structure is
+    task-specific.
+\end{itemize}
+
+% -----------------------------------------------------------------------
+\section*{Key Visualizations}
+% -----------------------------------------------------------------------
+
+\paragraph{1. Singular value decay curves per layer.}
+Overlay the singular value spectra $\sigma_1 \geq \sigma_2 \geq \ldots$
+for early, middle, and late layers, averaged across heads.
+Hypothesis: early layers show rapid decay (low effective rank,
+general features); late layers show slower decay (higher effective
+rank, task-specific features).
+
+\paragraph{2. Effective rank heatmap.}
+A grid of layer $\times$ head, colored by $k_{90\%}$ (the number
+of components needed to explain 90\% of variance on a given task).
+This directly visualizes where in the pretrained model task-specific
+topology lives.
+
+\paragraph{3. Cross-task spectral similarity matrix.}
+For each head $(h,\ell)$, compute the principal angle between the
+leading $k$ singular vectors across all pairs of tasks. This produces
+a task $\times$ task similarity matrix per head. Heads with uniformly
+high similarity are encoding general structure; heads with low
+off-diagonal similarity are task-specific.
+
+\paragraph{4. Stability vs. depth profile.}
+Aggregate the cross-task similarity across heads per layer and plot
+as a function of depth. This gives a single curve showing how the
+pretrained model's functional stability varies with layer depth under
+sequential fine-tuning.
+
+% -----------------------------------------------------------------------
+\section*{What This Would Show}
+% -----------------------------------------------------------------------
+
+If the spectral structure varies systematically with layer depth and
+task similarity, this provides a novel window into the internal
+organization of pretrained ViTs that is distinct from existing
+approaches:
+
+\begin{itemize}
+  \item \textbf{vs. CKA} \citep{kornblith2019similarity}: CKA
+    measures representational similarity between full layers, not
+    head-specific co-activation structure. Our analysis is
+    head-resolved and tied to the input--output co-activation
+    relationship, not the output representation alone.
+
+  \item \textbf{vs. attention head importance/ablation studies}
+    \citep{voita2019analyzing,michel2019sixteen}: importance
+    studies measure how much each head contributes to task
+    performance. Spectral analysis measures the \emph{structure}
+    of what each head is computing, independent of its contribution
+    to any particular loss.
+
+  \item \textbf{vs. weight matrix SVD analysis}
+    \citep{yang2024spectral}: analysing the singular value spectrum
+    of the weight matrices $W_Q, W_K, W_V$ reflects the model's
+    learned linear transformations. Co-activation spectra
+    (Eq.~\ref{eq:coact}) reflect how those transformations interact
+    with specific task data distributions --- a data-dependent
+    quantity that changes with task even when the weights are frozen.
+
+  \item \textbf{vs. functional specialization in multi-task
+    learning} \citep{clark2019does,li2023interpreting}: prior work
+    identifies head specialization via gradient-based attribution.
+    SVD of co-activation provides a geometry-based characterisation
+    that does not require a specific loss function and applies
+    directly in the sequential fine-tuning setting.
+\end{itemize}
+
+The cross-task spectral similarity matrix has not, to our knowledge,
+been computed or visualized in prior work. The effective rank heatmap
+(layer $\times$ head $\times$ task) is a novel summary statistic.
+Whether the patterns are interesting enough to warrant a standalone
+publication depends on what the actual spectra look like --- the
+data will tell.
+
+% -----------------------------------------------------------------------
+\section*{Relation to LTN}
+% -----------------------------------------------------------------------
+
+This analysis arose as a byproduct of the task-informed seeding
+mechanism in Latent Topology Networks (LTN). The co-activation
+matrix $C^{(h,\ell,k)}$ is the same object used to pre-warm the
+LTN accumulator before fine-tuning on task $k$. Caching the SVD
+factors per task is therefore zero additional cost --- the data
+exists as a byproduct of running the LTN seeding pass.
+
+The spectral similarity map has a direct interpretation in the LTN
+framework: heads with stable spectra across tasks are candidates for
+general committed topology (committed early, reused across tasks);
+heads with variable spectra are candidates for task-specific topology
+(committed differently per task, high return-to-silence for
+cross-task patterns). The spectral analysis is thus both a standalone
+interpretability contribution and a diagnostic for the LTN
+architecture.
+
+% -----------------------------------------------------------------------
+\section*{Next Steps}
+% -----------------------------------------------------------------------
+
+\begin{enumerate}
+  \item Cache SVD factors $U, \Sigma, V^T$ per layer per head per
+    task from the LTN seeding pass (zero additional compute ---
+    already running).
+  \item Generate the four visualizations described above on the
+    10-task Split-CIFAR-100 data.
+  \item Assess whether the spectral patterns match predictions
+    (low rank early, higher rank late; high cross-task similarity
+    early, lower late).
+  \item If patterns are compelling: write short paper + blog post.
+    If patterns are flat or unstructured: note as negative finding
+    in LTN paper discussion.
+\end{enumerate}
+
+% -----------------------------------------------------------------------
+\bibliographystyle{plainnat}
+\bibliography{spectral_refs}
+
+\end{document}
