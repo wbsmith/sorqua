@@ -29,7 +29,7 @@ NAMES = [
     "Sam", "Tom", "Uma", "Victor", "Wendy", "Zara",
 ]
 
-TEMPLATES = [
+TEMPLATES_2NAME = [
     "When {A} and {B} went to the store , {B} gave a drink to",
     "When {A} and {B} went to the park , {B} gave a ball to",
     "When {A} and {B} went to the office , {B} gave a letter to",
@@ -41,6 +41,22 @@ TEMPLATES = [
     "While {A} and {B} stood in the hall , {B} threw a key to",
     "Before {A} and {B} left the house , {B} gave a book to",
 ]
+
+TEMPLATES_4NAME = [
+    "When {A} and {B} met {C} and {D} at the store , {B} gave a drink to",
+    "When {A} and {B} met {C} and {D} at the park , {B} gave a ball to",
+    "After {A} and {B} saw {C} and {D} in the office , {B} gave a letter to",
+    "After {A} and {B} joined {C} and {D} at the party , {B} handed a gift to",
+    "While {A} and {B} waited with {C} and {D} at the cafe , {B} offered a coffee to",
+    "Before {A} and {B} left {C} and {D} at the room , {B} passed a note to",
+    "When {C} saw {A} and {B} with {D} at the table , {B} slid a card to",
+    "After {D} and {C} met {A} and {B} at the market , {B} tossed a coin to",
+    "While {C} and {A} stood with {B} and {D} in the hall , {B} threw a key to",
+    "Before {D} met {A} and {B} and {C} at the house , {B} gave a book to",
+]
+
+# Default templates (for backward compat)
+TEMPLATES = TEMPLATES_2NAME
 
 
 @dataclass
@@ -54,11 +70,14 @@ class IOIVocab:
 
     @staticmethod
     def build() -> "IOIVocab":
-        # Collect all unique words from templates + names
+        # Collect all unique words from all templates + names
         words = set(NAMES)
-        for t in TEMPLATES:
-            for w in t.replace("{A}", "X").replace("{B}", "X").split():
-                words.add(w)
+        for templates in [TEMPLATES_2NAME, TEMPLATES_4NAME]:
+            for t in templates:
+                cleaned = t.replace("{A}", "X").replace("{B}", "X")
+                cleaned = cleaned.replace("{C}", "X").replace("{D}", "X")
+                for w in cleaned.split():
+                    words.add(w)
 
         tokens = ["<pad>"] + sorted(words)
         token_to_id = {t: i for i, t in enumerate(tokens)}
@@ -90,37 +109,56 @@ class IOIDataset(Dataset):
     Each sample: (input_ids, target_id, metadata)
       input_ids: token IDs for the sentence (up to "to")
       target_id: token ID for the correct answer (name A)
-      metadata: dict with name_A, name_B, template_idx,
-                position of A's first appearance, B's appearances
+
+    n_names: 2 (standard) or 4 (harder, with distractors C and D).
+      4-name variant forces the model to suppress multiple distractors,
+      requiring inhibitory circuit structure.
     """
 
-    def __init__(self, n_samples: int = 10000, seed: int = 42):
+    def __init__(self, n_samples: int = 10000, seed: int = 42,
+                 n_names: int = 2):
         self.vocab = IOIVocab.build()
+        self.n_names = n_names
         self.samples = []
         rng = random.Random(seed)
 
-        for _ in range(n_samples):
-            # Pick two distinct names
-            name_a, name_b = rng.sample(NAMES, 2)
-            template = rng.choice(TEMPLATES)
+        templates = TEMPLATES_4NAME if n_names == 4 else TEMPLATES_2NAME
 
-            sentence = template.format(A=name_a, B=name_b)
+        for _ in range(n_samples):
+            if n_names == 4:
+                names = rng.sample(NAMES, 4)
+                name_a, name_b, name_c, name_d = names
+                template = rng.choice(templates)
+                sentence = template.format(A=name_a, B=name_b,
+                                            C=name_c, D=name_d)
+            else:
+                name_a, name_b = rng.sample(NAMES, 2)
+                template = rng.choice(templates)
+                sentence = template.format(A=name_a, B=name_b)
+
             words = sentence.split()
             input_ids = self.vocab.encode(words)
             target_id = self.vocab.token_to_id[name_a]
 
-            # Find positions of names
             a_positions = [i for i, w in enumerate(words) if w == name_a]
             b_positions = [i for i, w in enumerate(words) if w == name_b]
 
-            self.samples.append({
+            sample = {
                 "input_ids": input_ids,
                 "target_id": target_id,
                 "name_a": name_a,
                 "name_b": name_b,
                 "a_positions": a_positions,
                 "b_positions": b_positions,
-            })
+            }
+
+            if n_names == 4:
+                sample["name_c"] = name_c
+                sample["name_d"] = name_d
+                sample["c_positions"] = [i for i, w in enumerate(words) if w == name_c]
+                sample["d_positions"] = [i for i, w in enumerate(words) if w == name_d]
+
+            self.samples.append(sample)
 
         # Find max length for padding
         self.max_len = max(len(s["input_ids"]) for s in self.samples)
