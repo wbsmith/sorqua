@@ -49,6 +49,7 @@ model = DynamicGraphTransformer(
     beta_lateral=0.5,         # lateral inhibition: similar heads suppress each other
     gamma_global=2.0,         # global inhibition: committed fraction raises the bar
     gamma_noise_std=0.3,      # per-head noise on global inhibition
+    # edge_align_method="svd" is the default
 ).to(device)
 
 print(f"Parameters: {sum(p.numel() for p in model.parameters()):,}", flush=True)
