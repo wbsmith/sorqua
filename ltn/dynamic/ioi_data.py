@@ -118,7 +118,7 @@ class IOIDataset(Dataset):
     def __init__(self, n_samples: int = 10000, seed: int = 42,
                  n_names: int = 2):
         self.vocab = IOIVocab.build()
-        self.n_names = n_names
+        self.names_per_sentence = n_names
         self.samples = []
         rng = random.Random(seed)
 
