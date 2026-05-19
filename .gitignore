@@ -4,6 +4,7 @@ __pycache__/
 .DS_Store
 data/cifar100/
 data/mnist/
+results/*
 algorithms/results/*
 algorithms/data/*
 results/**/model.pt
