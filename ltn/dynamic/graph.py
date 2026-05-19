@@ -49,6 +49,8 @@ class AttentionHead(nn.Module):
 
         self._raw_output: torch.Tensor | None = None
         self._activity: float = 0.0
+        self._mean_attn: torch.Tensor | None = None  # [T, T] mean attention pattern
+        self._A_self_prev: float = 0.0  # for computing delta
 
         self._init_weights()
 
@@ -92,6 +94,7 @@ class AttentionHead(nn.Module):
 
         self._raw_output = raw.detach()
         self._activity = raw.detach().norm(dim=-1).mean().item()
+        self._mean_attn = attn.detach().mean(dim=0)  # [T, T] averaged over batch
 
         if self.state == "silent":
             return epsilon_silent * raw
@@ -172,6 +175,10 @@ class DynamicGraphTransformer(nn.Module):
         theta_commit: float = 0.5,
         k_svd: int = 4,
         lambda_depth: float = 0.01,
+        # Inhibition
+        beta_lateral: float = 0.5,
+        gamma_global: float = 2.0,
+        gamma_noise_std: float = 0.3,
     ):
         super().__init__()
         self.d_model = d_model
@@ -185,6 +192,9 @@ class DynamicGraphTransformer(nn.Module):
         self.theta_commit = theta_commit
         self.k_svd = k_svd
         self.lambda_depth = lambda_depth
+        self.beta_lateral = beta_lateral
+        self.gamma_global = gamma_global
+        self.gamma_noise_std = gamma_noise_std
 
         # Embeddings
         self.token_embed = nn.Embedding(vocab_size, d_model)
@@ -308,36 +318,99 @@ class DynamicGraphTransformer(nn.Module):
 
     @torch.no_grad()
     def update_accumulators(self, delta: float):
-        """Update node and edge accumulators. Call after each forward pass."""
-        # --- Node accumulators ---
+        """Update node and edge accumulators with lateral + global inhibition."""
+
+        # --- Step 1: Standard three-factor update for heads ---
         for head in self.heads:
+            head._A_self_prev = head.A_self.item()
             activity = head._activity
-            # Only positive RPE contributes to node recruitment
             head.A_self = (self.lambda_decay * head.A_self
                            + (1 - self.lambda_decay) * activity * max(delta, 0))
 
-            # Silent → provisional
+        # --- Step 2: Lateral inhibition between heads ---
+        # Heads with similar attention patterns suppress each other.
+        # The faster-growing head suppresses the slower one.
+        if self.beta_lateral > 0:
+            # Compute pairwise attention similarity
+            attn_vecs = []
+            for head in self.heads:
+                if head._mean_attn is not None:
+                    attn_vecs.append(head._mean_attn.flatten())
+                else:
+                    attn_vecs.append(torch.zeros(1))
+
+            for i in range(self.n_heads):
+                if self.heads[i].state == "committed":
+                    continue  # committed heads are immune to suppression
+                a_delta_i = self.heads[i].A_self.item() - self.heads[i]._A_self_prev
+
+                suppression = 0.0
+                for j in range(self.n_heads):
+                    if i == j:
+                        continue
+                    a_delta_j = self.heads[j].A_self.item() - self.heads[j]._A_self_prev
+                    if a_delta_j <= 0:
+                        continue  # only growing heads suppress others
+
+                    # Cosine similarity of attention patterns
+                    vi = attn_vecs[i]
+                    vj = attn_vecs[j]
+                    if vi.numel() > 1 and vj.numel() > 1:
+                        sim = F.cosine_similarity(vi.unsqueeze(0),
+                                                   vj.unsqueeze(0)).item()
+                        sim = max(sim, 0.0)  # only positive similarity suppresses
+                        suppression += sim * a_delta_j
+
+                new_val = max(0, self.heads[i].A_self.item() - self.beta_lateral * suppression)
+                self.heads[i].A_self.fill_(new_val)
+
+        # --- Step 3: Global inhibition from committed pool ---
+        # As more heads commit, the bar rises for remaining heads.
+        # Noisy per-head: constant global mean, random per-head variance.
+        if self.gamma_global > 0:
+            n_committed = sum(1 for h in self.heads if h.state == "committed")
+            committed_frac = n_committed / self.n_heads
+
+            for head in self.heads:
+                if head.state == "committed":
+                    continue
+                # Per-head noise: mean=gamma_global, std=gamma_noise_std
+                noisy_gamma = max(0, self.gamma_global
+                                  + torch.randn(1).item() * self.gamma_noise_std)
+                suppression = noisy_gamma * committed_frac * head.A_self.item()
+                head.A_self.fill_(max(0, head.A_self.item() - suppression))
+
+        # --- Step 4: State transitions ---
+        for head in self.heads:
             if head.A_self > self.theta_head and head.state == "silent":
                 head.state = "provisional"
                 head.rpe_sum.zero_()
                 head.rpe_count.zero_()
 
-            # Track RPE history for provisional heads
             if head.state == "provisional":
                 head.rpe_sum += delta
                 head.rpe_count += 1
 
-                # Provisional → committed
                 if head.A_self > self.theta_commit:
                     head.state = "committed"
                     mean_rpe = head.rpe_sum / max(head.rpe_count, 1)
                     head.valence = 1.0 if mean_rpe > 0 else -1.0
 
-        # --- MLP neuron accumulators ---
+        # --- MLP neuron accumulators (same structure, no lateral inhibition) ---
+        n_committed_mlp = sum(1 for n in self.mlp_neurons if n.state == "committed")
+        mlp_committed_frac = n_committed_mlp / self.n_mlp
+
         for neuron in self.mlp_neurons:
             activity = neuron._activity
             neuron.A_self = (self.lambda_decay * neuron.A_self
                              + (1 - self.lambda_decay) * activity * max(delta, 0))
+
+            # Global inhibition for MLP neurons too
+            if self.gamma_global > 0 and neuron.state != "committed":
+                noisy_gamma = max(0, self.gamma_global
+                                  + torch.randn(1).item() * self.gamma_noise_std)
+                suppression = noisy_gamma * mlp_committed_frac * neuron.A_self.item()
+                neuron.A_self.fill_(max(0, neuron.A_self.item() - suppression))
 
             if neuron.A_self > self.theta_head and neuron.state == "silent":
                 neuron.state = "provisional"
@@ -362,9 +435,8 @@ class DynamicGraphTransformer(nn.Module):
                 if i == j:
                     continue
 
-                # Subspace alignment: does j query what i writes?
-                W_O_i = self.heads[i].W_O.weight  # [d_model, d_head]
-                W_Q_j = self.heads[j].W_Q.weight  # [d_head, d_model]
+                W_O_i = self.heads[i].W_O.weight
+                W_Q_j = self.heads[j].W_Q.weight
 
                 U_O, _, _ = torch.linalg.svd(W_O_i, full_matrices=False)
                 U_Q, _, _ = torch.linalg.svd(W_Q_j.T, full_matrices=False)
@@ -377,7 +449,6 @@ class DynamicGraphTransformer(nn.Module):
                     + (1 - self.lambda_decay) * coact * delta
                 )
 
-                # Edge commitment
                 if abs(self.edge_accumulators[j][i]) > self.theta_edge:
                     if i not in self.committed_edges_in[j]:
                         self.committed_edges_in[j].add(i)

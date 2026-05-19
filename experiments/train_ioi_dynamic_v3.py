@@ -40,16 +40,21 @@ model = DynamicGraphTransformer(
     n_mlp=64,
     max_seq_len=train_data.max_len,
     epsilon_silent=0.01,
-    lambda_decay=0.955,       # no fast bootstrap — slow accumulation throughout
-    theta_head=0.05,          # moderate: provisional → committed needs sustained evidence
-    theta_edge=0.3,           # original value
-    theta_commit=2.0,         # high: only top 2-3 heads cross during learning window
+    lambda_decay=0.955,
+    theta_head=0.05,
+    theta_edge=0.3,
+    theta_commit=0.5,         # moderate — inhibition handles selectivity now
     k_svd=4,
     lambda_depth=0.01,
+    beta_lateral=0.5,         # lateral inhibition: similar heads suppress each other
+    gamma_global=2.0,         # global inhibition: committed fraction raises the bar
+    gamma_noise_std=0.3,      # per-head noise on global inhibition
 ).to(device)
 
 print(f"Parameters: {sum(p.numel() for p in model.parameters()):,}", flush=True)
-print(f"λ=0.955, θ_head={model.theta_head}, θ_commit={model.theta_commit}", flush=True)
+print(f"λ={model.lambda_decay}, θ_commit={model.theta_commit}, "
+      f"β_lat={model.beta_lateral}, γ_glob={model.gamma_global}±{model.gamma_noise_std}",
+      flush=True)
 
 optimizer = torch.optim.Adam(model.parameters(), lr=3e-4)
 assert not isinstance(optimizer, torch.optim.AdamW)
